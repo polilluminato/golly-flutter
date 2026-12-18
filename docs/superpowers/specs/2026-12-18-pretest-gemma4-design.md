@@ -58,7 +58,7 @@ Il committente ha scelto A.
 ### 5.1 Configurazione
 Un file JSON per ambiente passato con `--dart-define-from-file`, letto dalla classe `Env`. Contiene almeno:
 - `MODEL_URL`, `MODEL_SHA256`, `MODEL_FILE_NAME`;
-- `MIN_RAM_MB_ANDROID` (11000), `MIN_RAM_MB_DESKTOP` (15000), `MIN_FREE_DISK_MB` (6144). *(Scelta del progettista: il sistema riporta meno della RAM nominale, ~11,2 GB su un telefono da 12 GB e ~15,3 GB su un PC da 16 GB, quindi le soglie sono in MB con margine. Il controllo dello spazio vale solo se il modello non è ancora installato.)*
+- `MIN_RAM_MB_ANDROID` (11000), `MIN_RAM_MB_DESKTOP` (15000), `MIN_FREE_DISK_MB` (8192: il modello più le cache che LiteRT-LM crea al primo caricamento, misurati ~5,6 GB per E4B su Linux). *(Scelta del progettista: il sistema riporta meno della RAM nominale, ~11,2 GB su un telefono da 12 GB e ~15,3 GB su un PC da 16 GB, quindi le soglie sono in MB con margine. Il controllo dello spazio vale solo se il modello non è ancora installato.)*
 - `MAX_TOKENS` (8192), `MAX_IMAGES_PER_CHAT` (default 4: la libreria riserva una sola immagine per conversazione se non si imposta `maxNumImages`), `ACTIVATION_FLOAT32` (vedi §5.4).
 
 ### 5.2 Primo avvio

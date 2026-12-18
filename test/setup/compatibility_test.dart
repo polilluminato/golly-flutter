@@ -18,12 +18,12 @@ void main() {
   });
 
   test('desktop with 15360 MB and enough disk is compatible', () {
-    expect(check(15360, 7000), const CompatibilityResult.compatible());
+    expect(check(15360, 9000), const CompatibilityResult.compatible());
   });
 
   test('desktop under 15000 MB is incompatible for RAM', () {
     expect(
-      check(8000, 7000),
+      check(8000, 9000),
       const CompatibilityResult.incompatible([CompatibilityIssue.ram(actualMb: 8000, requiredMb: 15000)]),
     );
   });
@@ -35,7 +35,7 @@ void main() {
   test('low disk blocks first install', () {
     expect(
       check(16000, 1000),
-      const CompatibilityResult.incompatible([CompatibilityIssue.disk(actualMb: 1000, requiredMb: 6144)]),
+      const CompatibilityResult.incompatible([CompatibilityIssue.disk(actualMb: 1000, requiredMb: 8192)]),
     );
   });
 

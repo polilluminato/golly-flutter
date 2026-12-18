@@ -8,7 +8,8 @@ abstract final class Env {
   // a 16 GB PC ~15.3 GB in /proc/meminfo. Thresholds keep that margin.
   static const int minRamMbAndroid = int.fromEnvironment('MIN_RAM_MB_ANDROID', defaultValue: 11000);
   static const int minRamMbDesktop = int.fromEnvironment('MIN_RAM_MB_DESKTOP', defaultValue: 15000);
-  static const int minFreeDiskMb = int.fromEnvironment('MIN_FREE_DISK_MB', defaultValue: 6144);
+  // Model file plus LiteRT-LM's caches built on first load: ~5.6 GB measured for E4B on Linux.
+  static const int minFreeDiskMb = int.fromEnvironment('MIN_FREE_DISK_MB', defaultValue: 8192);
 
   static const int maxTokens = int.fromEnvironment('MAX_TOKENS', defaultValue: 8192);
   static const int maxImagesPerChat = int.fromEnvironment('MAX_IMAGES_PER_CHAT', defaultValue: 4);

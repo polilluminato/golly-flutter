@@ -74,5 +74,25 @@
   "removeImage": "Rimuovi immagine",
   "generationFailed": "La risposta si è interrotta per un errore.",
   "diagnostics": "Diagnostica",
-  "placeholder": "In costruzione"
+  "diagModel": "Modello",
+  "diagBackend": "Backend",
+  "diagTimeToFirstToken": "Tempo alla prima parola",
+  "diagSpeed": "Velocità ultima risposta",
+  "diagNotLoaded": "Modello non caricato",
+  "diagSeconds": "{value} s",
+  "@diagSeconds": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "diagTokensPerSecond": "{value} token/s",
+  "@diagTokensPerSecond": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

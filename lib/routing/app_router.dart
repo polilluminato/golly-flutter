@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../l10n/app_localizations.dart';
+import '../diagnostics/diagnostics_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/conversations_screen.dart';
 import '../setup/setup_screen.dart';
@@ -27,14 +26,6 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
-    GoRoute(path: Routes.diagnostics, builder: (_, _) => const _Placeholder()),
+    GoRoute(path: Routes.diagnostics, builder: (_, _) => const DiagnosticsScreen()),
   ],
 );
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder();
-
-  @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: Center(child: Text(AppLocalizations.of(context).placeholder)));
-}

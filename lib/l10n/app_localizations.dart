@@ -292,11 +292,47 @@ abstract class AppLocalizations {
   /// **'Diagnostica'**
   String get diagnostics;
 
-  /// No description provided for @placeholder.
+  /// No description provided for @diagModel.
   ///
   /// In it, this message translates to:
-  /// **'In costruzione'**
-  String get placeholder;
+  /// **'Modello'**
+  String get diagModel;
+
+  /// No description provided for @diagBackend.
+  ///
+  /// In it, this message translates to:
+  /// **'Backend'**
+  String get diagBackend;
+
+  /// No description provided for @diagTimeToFirstToken.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo alla prima parola'**
+  String get diagTimeToFirstToken;
+
+  /// No description provided for @diagSpeed.
+  ///
+  /// In it, this message translates to:
+  /// **'Velocità ultima risposta'**
+  String get diagSpeed;
+
+  /// No description provided for @diagNotLoaded.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello non caricato'**
+  String get diagNotLoaded;
+
+  /// No description provided for @diagSeconds.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} s'**
+  String diagSeconds(String value);
+
+  /// No description provided for @diagTokensPerSecond.
+  ///
+  /// In it, this message translates to:
+  /// **'{value} token/s'**
+  String diagTokensPerSecond(String value);
 }
 
 class _AppLocalizationsDelegate

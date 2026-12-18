@@ -123,5 +123,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diagnostics => 'Diagnostica';
 
   @override
-  String get placeholder => 'In costruzione';
+  String get diagModel => 'Modello';
+
+  @override
+  String get diagBackend => 'Backend';
+
+  @override
+  String get diagTimeToFirstToken => 'Tempo alla prima parola';
+
+  @override
+  String get diagSpeed => 'Velocità ultima risposta';
+
+  @override
+  String get diagNotLoaded => 'Modello non caricato';
+
+  @override
+  String diagSeconds(String value) {
+    return '$value s';
+  }
+
+  @override
+  String diagTokensPerSecond(String value) {
+    return '$value token/s';
+  }
 }

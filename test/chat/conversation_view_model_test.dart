@@ -110,4 +110,28 @@ void main() {
     await vm().send('   ');
     expect(llm.chat.sentTexts, isEmpty);
   });
+
+  test('a failure before streaming unlocks the chat and reports the error', () async {
+    llm.openChatError = Exception('session');
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    await vm().send('ciao');
+    final state = await current();
+    expect(state.isGenerating, isFalse);
+    expect(state.hasGenerationError, isTrue);
+  });
+
+  test('leaving the chat mid-generation saves the partial reply without throwing', () async {
+    final sub = container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('ciao');
+    await pump();
+    llm.chat.reply.add('Parz');
+    await pump();
+    sub.close();
+    await pump();
+    await pump();
+    await sending;
+    expect((await repo.loadMessages(conversationId)).last.body, 'Parz');
+  });
 }

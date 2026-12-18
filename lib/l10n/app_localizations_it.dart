@@ -146,4 +146,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String diagTokensPerSecond(String value) {
     return '$value token/s';
   }
+
+  @override
+  String get setupFailedUnexpected =>
+      'Qualcosa è andato storto durante la preparazione.';
 }

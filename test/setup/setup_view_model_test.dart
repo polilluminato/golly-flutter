@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:async';
 
 import 'package:flutter_local_ai/setup/compatibility.dart';
@@ -45,13 +46,19 @@ void main() {
   late FakeInstaller installer;
   late String hashResult;
   late int hashCalls;
+  Object? hashError;
 
-  ProviderContainer makeContainer({int ramMb = 16000}) => ProviderContainer.test(
+  ProviderContainer makeContainer({int ramMb = 16000, Object? capsError}) => ProviderContainer.test(
     overrides: [
       modelInstallerProvider.overrideWithValue(installer),
-      deviceCapabilitiesProvider.overrideWith((ref) async => DeviceCapabilities(totalRamMb: ramMb, freeDiskMb: 50000)),
+      deviceCapabilitiesProvider.overrideWith((ref) async {
+        if (capsError != null) throw capsError;
+        return DeviceCapabilities(totalRamMb: ramMb, freeDiskMb: 50000);
+      }),
       sha256OfFileProvider.overrideWithValue((path, {onProgress}) async {
         hashCalls++;
+        final error = hashError;
+        if (error != null) throw error;
         onProgress?.call(1);
         return hashResult;
       }),
@@ -71,6 +78,7 @@ void main() {
     installer = FakeInstaller();
     hashResult = correctHash;
     hashCalls = 0;
+    hashError = null;
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -127,5 +135,16 @@ void main() {
     expect(state, isA<SetupIncompatible>());
     expect((state as SetupIncompatible).issues.single, isA<RamIssue>());
     expect(installer.installCalls, 0);
+  });
+
+  test('a capability read error fails with retry instead of hanging', () async {
+    final state = await settle(makeContainer(capsError: const FormatException('MemTotal')));
+    expect(state, const SetupState.failed(SetupFailure.unexpected));
+  });
+
+  test('an unreadable model file during verification fails instead of hanging', () async {
+    installer.isAlreadyInstalled = true;
+    hashError = const FileSystemException('gone');
+    expect(await settle(makeContainer()), const SetupState.failed(SetupFailure.unexpected));
   });
 }

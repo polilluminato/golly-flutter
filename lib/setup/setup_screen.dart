@@ -98,6 +98,7 @@ class _Failed extends ConsumerWidget {
     final message = switch (reason) {
       SetupFailure.download => l10n.setupFailedDownload,
       SetupFailure.hashMismatch => l10n.setupFailedHash,
+      SetupFailure.unexpected => l10n.setupFailedUnexpected,
     };
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -333,6 +333,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{value} token/s'**
   String diagTokensPerSecond(String value);
+
+  /// No description provided for @setupFailedUnexpected.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualcosa è andato storto durante la preparazione.'**
+  String get setupFailedUnexpected;
 }
 
 class _AppLocalizationsDelegate

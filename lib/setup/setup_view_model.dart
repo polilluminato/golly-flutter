@@ -18,7 +18,7 @@ part 'setup_view_model.g.dart';
 /// SharedPreferences key holding the SHA-256 that matched the installed file.
 const String verifiedShaKey = 'verified_sha256';
 
-enum SetupFailure { download, hashMismatch }
+enum SetupFailure { download, hashMismatch, unexpected }
 
 @freezed
 sealed class SetupState with _$SetupState {
@@ -55,6 +55,15 @@ class SetupViewModel extends _$SetupViewModel {
   }
 
   Future<void> _run() async {
+    try {
+      await _prepare();
+    } on Object {
+      // Any unforeseen error must end on a screen with "Riprova", never a frozen progress bar.
+      state = const SetupState.failed(SetupFailure.unexpected);
+    }
+  }
+
+  Future<void> _prepare() async {
     final isInstalled = await _installer.isInstalled(Env.modelFileName);
     final caps = await ref.read(deviceCapabilitiesProvider.future);
     final result = checkCompatibility(caps: caps, isAndroid: Platform.isAndroid, isModelInstalled: isInstalled);

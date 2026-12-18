@@ -94,5 +94,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "setupFailedUnexpected": "Qualcosa è andato storto durante la preparazione."
 }

@@ -40,10 +40,15 @@ class ConversationViewModel extends _$ConversationViewModel {
   bool _isDeleted = false;
   bool _isStreaming = false;
 
-  ChatRepository get _repo => ref.read(chatRepositoryProvider);
+  // Kept in fields: a reply finishing after the screen is gone must still be saved,
+  // and ref.read throws once the provider is disposed.
+  late ChatRepository _repo;
+  late LlmService _llm;
 
   @override
   Future<ConversationState> build(int conversationId) async {
+    _repo = ref.read(chatRepositoryProvider);
+    _llm = ref.read(llmServiceProvider);
     ref.onDispose(_closeChat);
     final title = await _repo.conversationTitle(conversationId) ?? '';
     return ConversationState(title: title, messages: await _repo.loadMessages(conversationId));
@@ -56,11 +61,30 @@ class ConversationViewModel extends _$ConversationViewModel {
     final images = current.pendingImagePaths;
     // Mark generating before any await so a second tap cannot slip through.
     state = AsyncData(current.copyWith(isGenerating: true, streamingText: '', hasGenerationError: false, pendingImagePaths: []));
-    final history = await toEdgeAiHistory(current.messages);
-    await _repo.addMessage(conversationId: conversationId, role: ChatRole.user, body: text.trim(), imagePaths: images);
-    await _refreshMessages();
-    final chat = _chat ??= await ref.read(llmServiceProvider).openChat(history);
-    await _generate(chat.send(text: text.trim(), images: await _readImages(images)));
+    final Stream<String> tokens;
+    try {
+      await _repo.addMessage(conversationId: conversationId, role: ChatRole.user, body: text.trim(), imagePaths: images);
+      await _refreshMessages();
+      final chat = await _ensureChat(current.messages);
+      if (chat == null) return;
+      tokens = chat.send(text: text.trim(), images: await _readImages(images));
+    } on Object {
+      _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: true));
+      return;
+    }
+    await _generate(tokens);
+  }
+
+  /// Opens the engine chat on first use, replaying [previous]; null if the screen closed meanwhile.
+  Future<LlmChat?> _ensureChat(List<ChatMessage> previous) async {
+    final existing = _chat;
+    if (existing != null) return existing;
+    final chat = await _llm.openChat(await toEdgeAiHistory(previous));
+    if (!ref.mounted) {
+      await chat.close();
+      return null;
+    }
+    return _chat = chat;
   }
 
   Future<void> stop() async => _chat?.stop();
@@ -109,7 +133,7 @@ class ConversationViewModel extends _$ConversationViewModel {
     if (reply.isNotEmpty) await _repo.addMessage(conversationId: conversationId, role: ChatRole.model, body: reply);
     await _refreshMessages();
     _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: hasError));
-    if (metrics.tokenCount > 0) ref.read(llmViewModelProvider.notifier).recordMetrics(metrics);
+    if (metrics.tokenCount > 0 && ref.mounted) ref.read(llmViewModelProvider.notifier).recordMetrics(metrics);
   }
 
   Future<void> _refreshMessages() async {
@@ -118,8 +142,9 @@ class ConversationViewModel extends _$ConversationViewModel {
   }
 
   void _update(ConversationState Function(ConversationState) change) {
+    if (!ref.mounted) return;
     final current = state.value;
-    if (current != null && ref.mounted) state = AsyncData(change(current));
+    if (current != null) state = AsyncData(change(current));
   }
 
   Future<List<Uint8List>> _readImages(List<String> paths) => Future.wait(paths.map((p) => File(p).readAsBytes()));

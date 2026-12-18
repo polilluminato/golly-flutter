@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
+import '../setup/setup_screen.dart';
 
 abstract final class Routes {
   static const String setup = '/setup';
@@ -13,7 +14,7 @@ abstract final class Routes {
 final GoRouter appRouter = GoRouter(
   initialLocation: Routes.setup,
   routes: [
-    GoRoute(path: Routes.setup, builder: (_, _) => const _Placeholder()),
+    GoRoute(path: Routes.setup, builder: (_, _) => const SetupScreen()),
     GoRoute(
       path: Routes.conversations,
       builder: (_, _) => const _Placeholder(),

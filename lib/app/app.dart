@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'localization.dart';
 import '../routing/app_router.dart';
 
 class App extends StatelessWidget {
@@ -11,9 +12,9 @@ class App extends StatelessWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: ThemeData(colorSchemeSeed: Colors.teal),
-      locale: const Locale('it'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      locale: appLocale,
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: const [appLocale],
       routerConfig: appRouter,
     );
   }

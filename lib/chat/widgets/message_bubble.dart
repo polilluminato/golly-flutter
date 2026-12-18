@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageBubble extends StatelessWidget {
@@ -27,9 +28,36 @@ class MessageBubble extends StatelessWidget {
               for (final path in imagePaths)
                 Image.file(File(path), height: 120, errorBuilder: (_, _, _) => const Icon(Icons.broken_image)),
             ]),
-          if (text.isNotEmpty) SelectableText(text),
+          if (text.isNotEmpty) isUser ? SelectableText(text) : _ModelMarkdown(text: text),
         ]),
       ),
+    );
+  }
+}
+
+/// Renders the model's markdown. Styles come from the app theme because the
+/// package reads the legacy flutter/material Theme, which this app does not set.
+class _ModelMarkdown extends StatelessWidget {
+  const _ModelMarkdown({required this.text});
+  final String text;
+
+  MarkdownStyleSheet _styleSheet(TextTheme textTheme) => MarkdownStyleSheet(
+    p: textTheme.bodyMedium,
+    listBullet: textTheme.bodyMedium,
+    h1: textTheme.titleLarge,
+    h2: textTheme.titleMedium,
+    h3: textTheme.titleSmall,
+    code: textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return MarkdownBody(
+      data: text,
+      selectable: true,
+      styleSheet: _styleSheet(Theme.of(context).textTheme),
+      // Nothing may leave the device: markdown images show their alt text, never a network fetch.
+      imageBuilder: (_, _, alt) => Text(alt ?? ''),
     );
   }
 }

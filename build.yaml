@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Text timestamps keep sub-second precision for ordering by updatedAt.
+          store_date_time_values_as_text: true

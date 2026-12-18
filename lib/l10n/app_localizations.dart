@@ -100,12 +100,6 @@ abstract class AppLocalizations {
   /// **'Referti AI'**
   String get appTitle;
 
-  /// No description provided for @placeholder.
-  ///
-  /// In it, this message translates to:
-  /// **'In costruzione'**
-  String get placeholder;
-
   /// No description provided for @setupChecking.
   ///
   /// In it, this message translates to:
@@ -165,6 +159,144 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riprova'**
   String get retry;
+
+  /// No description provided for @conversationsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Conversazioni'**
+  String get conversationsTitle;
+
+  /// No description provided for @newConversation.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova'**
+  String get newConversation;
+
+  /// No description provided for @newConversationTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova conversazione'**
+  String get newConversationTitle;
+
+  /// No description provided for @noConversations.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna conversazione. Creane una nuova.'**
+  String get noConversations;
+
+  /// No description provided for @rename.
+  ///
+  /// In it, this message translates to:
+  /// **'Rinomina'**
+  String get rename;
+
+  /// No description provided for @delete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get delete;
+
+  /// No description provided for @cancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get save;
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo'**
+  String get titleLabel;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la conversazione?'**
+  String get deleteConfirmTitle;
+
+  /// No description provided for @deleteConfirmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Messaggi e immagini verranno cancellati.'**
+  String get deleteConfirmBody;
+
+  /// No description provided for @modelLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'Caricamento del modello…'**
+  String get modelLoading;
+
+  /// No description provided for @modelLoadFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Impossibile caricare il modello: {error}'**
+  String modelLoadFailed(String error);
+
+  /// No description provided for @cpuBanner.
+  ///
+  /// In it, this message translates to:
+  /// **'La GPU non è disponibile: il modello usa la CPU e le risposte saranno più lente.'**
+  String get cpuBanner;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivi un messaggio…'**
+  String get messageHint;
+
+  /// No description provided for @send.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia'**
+  String get send;
+
+  /// No description provided for @stop.
+  ///
+  /// In it, this message translates to:
+  /// **'Interrompi'**
+  String get stop;
+
+  /// No description provided for @attachImage.
+  ///
+  /// In it, this message translates to:
+  /// **'Allega immagine'**
+  String get attachImage;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Scatta una foto'**
+  String get takePhoto;
+
+  /// No description provided for @removeImage.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi immagine'**
+  String get removeImage;
+
+  /// No description provided for @generationFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'La risposta si è interrotta per un errore.'**
+  String get generationFailed;
+
+  /// No description provided for @diagnostics.
+  ///
+  /// In it, this message translates to:
+  /// **'Diagnostica'**
+  String get diagnostics;
+
+  /// No description provided for @placeholder.
+  ///
+  /// In it, this message translates to:
+  /// **'In costruzione'**
+  String get placeholder;
 }
 
 class _AppLocalizationsDelegate

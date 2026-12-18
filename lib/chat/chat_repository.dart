@@ -26,6 +26,9 @@ class ChatRepository {
     );
   }
 
+  Future<String?> conversationTitle(int id) async =>
+      (await (_db.select(_db.conversations)..where((c) => c.id.equals(id))).getSingleOrNull())?.title;
+
   Future<void> renameConversation(int id, String title) =>
       (_db.update(_db.conversations)..where((c) => c.id.equals(id))).write(ConversationsCompanion(title: Value(title)));
 

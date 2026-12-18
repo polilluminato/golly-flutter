@@ -1,0 +1,113 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_local_ai/chat/chat_models.dart';
+import 'package:flutter_local_ai/chat/chat_repository.dart';
+import 'package:flutter_local_ai/chat/conversation_view_model.dart';
+import 'package:flutter_local_ai/chat/image_store.dart';
+import 'package:flutter_local_ai/data/database/app_database.dart';
+import 'package:flutter_local_ai/data/providers/database_provider.dart';
+import 'package:flutter_local_ai/llm/llm_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fake_llm.dart';
+
+void main() {
+  late Directory dir;
+  late AppDatabase db;
+  late ChatRepository repo;
+  late FakeLlmService llm;
+  late ProviderContainer container;
+  late int conversationId;
+
+  setUp(() async {
+    dir = Directory.systemTemp.createTempSync('vm');
+    db = AppDatabase(NativeDatabase.memory());
+    repo = ChatRepository(db, ImageStore(dir));
+    llm = FakeLlmService();
+    conversationId = await repo.createConversation('C');
+    container = ProviderContainer.test(
+      overrides: [chatRepositoryProvider.overrideWithValue(repo), llmServiceProvider.overrideWithValue(llm)],
+    );
+  });
+
+  tearDown(() async {
+    await db.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  ConversationViewModel vm() => container.read(conversationViewModelProvider(conversationId).notifier);
+  Future<ConversationState> current() => container.read(conversationViewModelProvider(conversationId).future);
+
+  Future<void> pump() => Future<void>.delayed(Duration.zero);
+
+  test('send persists user message then model reply', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('ciao');
+    await pump();
+    llm.chat.reply
+      ..add('Buon')
+      ..add('giorno');
+    await llm.chat.reply.close();
+    await sending;
+    final messages = await repo.loadMessages(conversationId);
+    expect(messages.map((m) => (m.role, m.body)), [(ChatRole.user, 'ciao'), (ChatRole.model, 'Buongiorno')]);
+    expect((await current()).isGenerating, isFalse);
+  });
+
+  test('stop keeps the partial reply and saves it', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('ciao');
+    await pump();
+    llm.chat.reply.add('Parz');
+    await pump();
+    await vm().stop();
+    await sending;
+    expect((await repo.loadMessages(conversationId)).last.body, 'Parz');
+  });
+
+  test('send is ignored while generating', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('uno');
+    await pump();
+    await vm().send('due');
+    expect(llm.chat.sentTexts, ['uno']);
+    await llm.chat.reply.close();
+    await sending;
+    expect((await repo.loadMessages(conversationId)).where((m) => m.role == ChatRole.user), hasLength(1));
+  });
+
+  test('delete during generation stops first', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('uno');
+    await pump();
+    await vm().deleteConversation();
+    await sending;
+    expect(llm.chat.calls.first, 'stop');
+    expect(await repo.watchConversations().first, isEmpty);
+  });
+
+  test('reopening a conversation replays history into openChat', () async {
+    await repo.addMessage(conversationId: conversationId, role: ChatRole.user, body: 'prima');
+    await repo.addMessage(conversationId: conversationId, role: ChatRole.model, body: 'risposta');
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('dopo');
+    await pump();
+    await llm.chat.reply.close();
+    await sending;
+    expect(llm.openedWith.single.map((m) => m.text), ['prima', 'risposta']);
+  });
+
+  test('empty text without images is not sent', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    await vm().send('   ');
+    expect(llm.chat.sentTexts, isEmpty);
+  });
+}

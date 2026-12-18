@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
+import '../chat/chat_screen.dart';
+import '../chat/conversations_screen.dart';
 import '../setup/setup_screen.dart';
 
 abstract final class Routes {
@@ -17,8 +19,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: Routes.setup, builder: (_, _) => const SetupScreen()),
     GoRoute(
       path: Routes.conversations,
-      builder: (_, _) => const _Placeholder(),
-      routes: [GoRoute(path: ':id', builder: (_, _) => const _Placeholder())],
+      builder: (_, _) => const ConversationsScreen(),
+      routes: [
+        GoRoute(
+          path: ':id',
+          builder: (_, state) => ChatScreen(conversationId: int.parse(state.pathParameters['id']!)),
+        ),
+      ],
     ),
     GoRoute(path: Routes.diagnostics, builder: (_, _) => const _Placeholder()),
   ],

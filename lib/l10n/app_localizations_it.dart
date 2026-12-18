@@ -13,9 +13,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appTitle => 'Referti AI';
 
   @override
-  String get placeholder => 'In costruzione';
-
-  @override
   String get setupChecking => 'Controllo del dispositivo…';
 
   @override
@@ -55,4 +52,76 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get retry => 'Riprova';
+
+  @override
+  String get conversationsTitle => 'Conversazioni';
+
+  @override
+  String get newConversation => 'Nuova';
+
+  @override
+  String get newConversationTitle => 'Nuova conversazione';
+
+  @override
+  String get noConversations => 'Nessuna conversazione. Creane una nuova.';
+
+  @override
+  String get rename => 'Rinomina';
+
+  @override
+  String get delete => 'Elimina';
+
+  @override
+  String get cancel => 'Annulla';
+
+  @override
+  String get save => 'Salva';
+
+  @override
+  String get titleLabel => 'Titolo';
+
+  @override
+  String get deleteConfirmTitle => 'Eliminare la conversazione?';
+
+  @override
+  String get deleteConfirmBody => 'Messaggi e immagini verranno cancellati.';
+
+  @override
+  String get modelLoading => 'Caricamento del modello…';
+
+  @override
+  String modelLoadFailed(String error) {
+    return 'Impossibile caricare il modello: $error';
+  }
+
+  @override
+  String get cpuBanner =>
+      'La GPU non è disponibile: il modello usa la CPU e le risposte saranno più lente.';
+
+  @override
+  String get messageHint => 'Scrivi un messaggio…';
+
+  @override
+  String get send => 'Invia';
+
+  @override
+  String get stop => 'Interrompi';
+
+  @override
+  String get attachImage => 'Allega immagine';
+
+  @override
+  String get takePhoto => 'Scatta una foto';
+
+  @override
+  String get removeImage => 'Rimuovi immagine';
+
+  @override
+  String get generationFailed => 'La risposta si è interrotta per un errore.';
+
+  @override
+  String get diagnostics => 'Diagnostica';
+
+  @override
+  String get placeholder => 'In costruzione';
 }

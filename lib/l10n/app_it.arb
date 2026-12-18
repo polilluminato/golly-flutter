@@ -1,7 +1,6 @@
 {
   "@@locale": "it",
   "appTitle": "Referti AI",
-  "placeholder": "In costruzione",
   "setupChecking": "Controllo del dispositivo…",
   "setupDownloading": "Download del modello: {percent}%",
   "@setupDownloading": {
@@ -45,5 +44,35 @@
   },
   "setupFailedDownload": "Download non riuscito. Controlla la connessione e riprova.",
   "setupFailedHash": "Il file scaricato è danneggiato ed è stato eliminato.",
-  "retry": "Riprova"
+  "retry": "Riprova",
+  "conversationsTitle": "Conversazioni",
+  "newConversation": "Nuova",
+  "newConversationTitle": "Nuova conversazione",
+  "noConversations": "Nessuna conversazione. Creane una nuova.",
+  "rename": "Rinomina",
+  "delete": "Elimina",
+  "cancel": "Annulla",
+  "save": "Salva",
+  "titleLabel": "Titolo",
+  "deleteConfirmTitle": "Eliminare la conversazione?",
+  "deleteConfirmBody": "Messaggi e immagini verranno cancellati.",
+  "modelLoading": "Caricamento del modello…",
+  "modelLoadFailed": "Impossibile caricare il modello: {error}",
+  "@modelLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cpuBanner": "La GPU non è disponibile: il modello usa la CPU e le risposte saranno più lente.",
+  "messageHint": "Scrivi un messaggio…",
+  "send": "Invia",
+  "stop": "Interrompi",
+  "attachImage": "Allega immagine",
+  "takePhoto": "Scatta una foto",
+  "removeImage": "Rimuovi immagine",
+  "generationFailed": "La risposta si è interrotta per un errore.",
+  "diagnostics": "Diagnostica",
+  "placeholder": "In costruzione"
 }

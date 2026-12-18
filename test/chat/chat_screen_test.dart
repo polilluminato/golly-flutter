@@ -1,0 +1,64 @@
+import 'package:flutter_local_ai/chat/chat_screen.dart';
+import 'package:flutter_local_ai/chat/conversation_view_model.dart';
+import 'package:flutter_local_ai/llm/llm_service.dart';
+import 'package:flutter_local_ai/llm/llm_view_model.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../helpers/pump_app.dart';
+
+class FixedConversation extends ConversationViewModel {
+  FixedConversation(this.fixed);
+  final ConversationState fixed;
+  @override
+  Future<ConversationState> build(int conversationId) async => fixed;
+}
+
+class FixedLlm extends LlmViewModel {
+  FixedLlm(this.fixed);
+  final LlmState fixed;
+  @override
+  LlmState build() => fixed;
+}
+
+LlmState ready({required bool isGpu}) =>
+    LlmState.ready(LoadedModelInfo(modelFileName: 'm.litertlm', isGpu: isGpu), null);
+
+Future<void> pumpChat(WidgetTester tester, {required ConversationState conversation, required LlmState llm}) async {
+  await pumpApp(
+    tester,
+    const ChatScreen(conversationId: 1),
+    overrides: [
+      conversationViewModelProvider.overrideWith2((_) => FixedConversation(conversation)),
+      llmViewModelProvider.overrideWith(() => FixedLlm(llm)),
+    ],
+  );
+  await tester.pump();
+}
+
+void main() {
+  const idle = ConversationState(title: 'Prova', messages: []);
+
+  testWidgets('while generating, send is replaced by stop', (tester) async {
+    await pumpChat(tester, conversation: idle.copyWith(isGenerating: true, streamingText: 'sto'), llm: ready(isGpu: true));
+    expect(find.byTooltip('Invia'), findsNothing);
+    expect(find.byTooltip('Interrompi'), findsOneWidget);
+    expect(find.text('sto'), findsOneWidget);
+  });
+
+  testWidgets('cpu backend shows the slow-answers banner', (tester) async {
+    await pumpChat(tester, conversation: idle, llm: ready(isGpu: false));
+    expect(find.textContaining('CPU'), findsOneWidget);
+  });
+
+  testWidgets('gpu backend shows no banner', (tester) async {
+    await pumpChat(tester, conversation: idle, llm: ready(isGpu: true));
+    expect(find.textContaining('CPU'), findsNothing);
+    expect(find.byTooltip('Invia'), findsOneWidget);
+  });
+
+  testWidgets('model load failure offers retry', (tester) async {
+    await pumpChat(tester, conversation: idle, llm: const LlmState.failed('oom'));
+    expect(find.widgetWithText(FilledButton, 'Riprova'), findsOneWidget);
+  });
+}

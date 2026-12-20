@@ -134,4 +134,12 @@ void main() {
     await sending;
     expect((await repo.loadMessages(conversationId)).last.body, 'Parz');
   });
+
+  test('renameConversation updates the open chat and the stored title', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    await vm().renameConversation('Nuovo titolo');
+    expect((await current()).title, 'Nuovo titolo');
+    expect((await repo.conversation(conversationId))!.title, 'Nuovo titolo');
+  });
 }

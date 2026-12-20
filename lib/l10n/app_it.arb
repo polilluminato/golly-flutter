@@ -97,5 +97,6 @@
   "newChatGreeting": "Di cosa vuoi parlare?",
   "selectConversation": "Seleziona una conversazione",
   "navNewChat": "Nuova chat",
-  "settingsTitle": "Impostazioni"
+  "settingsTitle": "Impostazioni",
+  "newChatFailed": "Non è stato possibile iniziare la chat. Riprova."
 }

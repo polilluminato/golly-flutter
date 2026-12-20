@@ -91,9 +91,11 @@ class _ConversationTile extends ConsumerWidget {
       if (await confirmDelete(context) && context.mounted) await _delete(context, ref);
       return;
     }
-    final title = await _askTitle(context, conversation.title);
-    if (title == null || title.trim().isEmpty) return;
-    await ref.read(chatRepositoryProvider).renameConversation(conversation.id, title.trim());
+    final title = (await _askTitle(context, conversation.title))?.trim();
+    if (title == null || title.isEmpty) return;
+    // The chat open beside the list shows the title too: rename through its view model so it updates.
+    if (isSelected) return ref.read(conversationViewModelProvider(conversation.id).notifier).renameConversation(title);
+    await ref.read(chatRepositoryProvider).renameConversation(conversation.id, title);
   }
 
   /// The chat open beside the list is deleted through its view model, which stops its reply, then the pane closes.
@@ -124,18 +126,37 @@ class _ConversationTile extends ConsumerWidget {
   }
 }
 
-Future<String?> _askTitle(BuildContext context, String current) {
-  final l10n = AppLocalizations.of(context);
-  final controller = TextEditingController(text: current);
-  return showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
+Future<String?> _askTitle(BuildContext context, String current) =>
+    showDialog<String>(context: context, builder: (_) => _RenameDialog(current: current));
+
+/// Owns its controller: disposing it when the dialog's future completes would break the closing animation.
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.current});
+  final String current;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final TextEditingController _controller = TextEditingController(text: widget.current);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
       title: Text(l10n.rename),
-      content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(labelText: l10n.titleLabel)),
+      content: TextField(controller: _controller, autofocus: true, decoration: InputDecoration(labelText: l10n.titleLabel)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l10n.save)),
+        FilledButton(onPressed: () => Navigator.pop(context, _controller.text), child: Text(l10n.save)),
       ],
-    ),
-  ).whenComplete(controller.dispose);
+    );
+  }
 }

@@ -72,54 +72,81 @@ void main() {
   testWidgets('deleting the selected chat from the list deletes it through its view model and clears the pane', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1000, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final deleted = <int>[];
-    final router = GoRouter(
-      initialLocation: '/conversations/2',
-      // Flat routes: a single page on the stack, as the popup menu does not take taps over a stacked page in tests.
-      routes: [
-        GoRoute(path: '/conversations', builder: (_, _) => const ConversationsScreen()),
-        GoRoute(
-          path: '/conversations/:id',
-          builder: (_, state) => ConversationsScreen(selectedId: int.parse(state.pathParameters['id']!)),
-        ),
-      ],
-    );
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        conversationsProvider.overrideWith((_) => Stream.value(twoChats)),
-        activeGenerationProvider.overrideWith(() => FixedActive(null)),
-        llmViewModelProvider.overrideWith(() => FixedLlm(const LlmState.loading())),
-        conversationViewModelProvider.overrideWith2((id) => RecordingConversation(id, deleted)),
-      ],
-      child: MaterialApp.router(
-        locale: appLocale,
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: const [appLocale],
-        routerConfig: router,
-      ),
-    ));
-    await settle(tester);
+    final calls = <String>[];
+    final router = await pumpRoutedList(tester, calls);
 
-    await tester.tap(find.descendant(of: find.widgetWithText(ListTile, 'Due'), matching: find.byIcon(Icons.more_vert)));
-    await settle(tester);
+    await openMenuOfDue(tester);
     await tester.tap(find.text('Elimina'));
     await settle(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Elimina'));
     await settle(tester);
 
-    expect(deleted, [2]);
+    expect(calls, ['delete 2']);
     expect(router.state.uri.path, '/conversations');
+  });
+
+  testWidgets('renaming the selected chat from the list renames it through its view model', (tester) async {
+    final calls = <String>[];
+    await pumpRoutedList(tester, calls);
+
+    await openMenuOfDue(tester);
+    await tester.tap(find.text('Rinomina'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).last, 'Nuovo');
+    await tester.tap(find.widgetWithText(FilledButton, 'Salva'));
+    await settle(tester);
+
+    expect(calls, ['rename 2 Nuovo']);
   });
 }
 
+/// Wide split view at /conversations/2 under a real GoRouter; the selected chat's view model records [calls].
+Future<GoRouter> pumpRoutedList(WidgetTester tester, List<String> calls) async {
+  tester.view.physicalSize = const Size(1000, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    initialLocation: '/conversations/2',
+    // Flat routes: a single page on the stack, as the popup menu does not take taps over a stacked page in tests.
+    routes: [
+      GoRoute(path: '/conversations', builder: (_, _) => const ConversationsScreen()),
+      GoRoute(
+        path: '/conversations/:id',
+        builder: (_, state) => ConversationsScreen(selectedId: int.parse(state.pathParameters['id']!)),
+      ),
+    ],
+  );
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      conversationsProvider.overrideWith((_) => Stream.value(twoChats)),
+      activeGenerationProvider.overrideWith(() => FixedActive(null)),
+      llmViewModelProvider.overrideWith(() => FixedLlm(const LlmState.loading())),
+      conversationViewModelProvider.overrideWith2((id) => RecordingConversation(id, calls)),
+    ],
+    child: MaterialApp.router(
+      locale: appLocale,
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: const [appLocale],
+      routerConfig: router,
+    ),
+  ));
+  await settle(tester);
+  return router;
+}
+
+Future<void> openMenuOfDue(WidgetTester tester) async {
+  await tester.tap(find.descendant(of: find.widgetWithText(ListTile, 'Due'), matching: find.byIcon(Icons.more_vert)));
+  await settle(tester);
+}
+
 class RecordingConversation extends FixedConversation {
-  RecordingConversation(int id, this.deleted)
+  RecordingConversation(int id, this.calls)
     : super(ConversationState(title: 'C$id', uuid: 'u$id', messages: const []));
-  final List<int> deleted;
+  final List<String> calls;
 
   @override
-  Future<void> deleteConversation() async => deleted.add(conversationId);
+  Future<void> deleteConversation() async => calls.add('delete $conversationId');
+
+  @override
+  Future<void> renameConversation(String title) async => calls.add('rename $conversationId $title');
 }

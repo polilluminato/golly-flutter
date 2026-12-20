@@ -44,7 +44,7 @@ final class LlmViewModelProvider
   }
 }
 
-String _$llmViewModelHash() => r'541976a1db91636fae11140735209082607ffa79';
+String _$llmViewModelHash() => r'34fc90ccb10d2cee5876548429e286f094b507d4';
 
 /// Loads the model once for the whole app session.
 

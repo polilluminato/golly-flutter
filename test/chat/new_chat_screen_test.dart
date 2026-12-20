@@ -1,4 +1,12 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
 import 'package:flutter_local_ai/chat/active_generation.dart';
+import 'package:flutter_local_ai/chat/chat_repository.dart';
+import 'package:flutter_local_ai/chat/conversation_view_model.dart';
+import 'package:flutter_local_ai/chat/image_store.dart';
+import 'package:flutter_local_ai/data/database/app_database.dart';
+import 'package:flutter_local_ai/data/providers/database_provider.dart';
 import 'package:flutter_local_ai/chat/new_chat_screen.dart';
 import 'package:flutter_local_ai/llm/llm_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,11 +22,30 @@ class FixedActive extends ActiveGeneration {
   int? build() => fixed;
 }
 
-Future<void> pumpNewChat(WidgetTester tester, {required LlmState llm, int? active}) async {
+class FailingRepository extends ChatRepository {
+  FailingRepository(super.db, super.images);
+  @override
+  Future<int> createConversation(String title) async => throw StateError('disk full');
+}
+
+class FailingConversation extends ConversationViewModel {
+  @override
+  Future<ConversationState> build(int conversationId) async => throw StateError('db closed');
+}
+
+Future<void> pumpNewChat(
+  WidgetTester tester, {
+  required LlmState llm,
+  int? active,
+  ChatRepository? repository,
+  bool isChatFailing = false,
+}) async {
   await pumpApp(
     tester,
     const NewChatScreen(),
     overrides: [
+      if (repository != null) chatRepositoryProvider.overrideWithValue(repository),
+      if (isChatFailing) conversationViewModelProvider.overrideWith2((_) => FailingConversation()),
       llmViewModelProvider.overrideWith(() => FixedLlm(llm)),
       activeGenerationProvider.overrideWith(() => FixedActive(active)),
     ],
@@ -62,5 +89,41 @@ void main() {
     await pumpNewChat(tester, llm: ready(isGpu: true));
     expect(find.byIcon(Icons.smart_toy_outlined), findsOneWidget);
     expect(find.text('Di cosa vuoi parlare?'), findsOneWidget);
+  });
+
+  group('when starting fails', () {
+    late AppDatabase db;
+    late ImageStore images;
+
+    setUp(() {
+      db = AppDatabase(NativeDatabase.memory());
+      images = ImageStore(Directory.systemTemp.createTempSync('new'));
+    });
+    tearDown(() => db.close());
+
+    Future<void> send(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextField), 'ciao');
+      await tester.pump();
+      await tester.tap(find.widgetWithIcon(IconButton, Icons.arrow_upward));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+
+    testWidgets('if the conversation cannot be created, the text comes back with a message', (tester) async {
+      await pumpNewChat(tester, llm: ready(isGpu: true), repository: FailingRepository(db, images));
+      await send(tester);
+      expect(find.widgetWithText(TextField, 'ciao'), findsOneWidget);
+      expect(find.text('Non è stato possibile iniziare la chat. Riprova.'), findsOneWidget);
+    });
+
+    testWidgets('if the chat cannot be opened, the empty conversation is removed and the text comes back', (
+      tester,
+    ) async {
+      final repo = ChatRepository(db, images);
+      await pumpNewChat(tester, llm: ready(isGpu: true), repository: repo, isChatFailing: true);
+      await send(tester);
+      expect(find.widgetWithText(TextField, 'ciao'), findsOneWidget);
+      expect(await tester.runAsync(() => repo.watchConversations().first), isEmpty);
+    });
   });
 }

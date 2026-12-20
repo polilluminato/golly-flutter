@@ -6,6 +6,17 @@ import 'package:flutter_local_ai/llm/llm_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// A service whose load finishes only when the test completes [loaded].
+class SlowLlmService extends FakeLlmService {
+  final Completer<void> loaded = Completer<void>();
+
+  @override
+  Future<LoadedModelInfo> load() async {
+    await loaded.future;
+    return super.load();
+  }
+}
+
 class FakeLlmService implements LlmService {
   FakeLlmService({this.isGpu = true, this.loadError});
   bool isGpu;
@@ -53,5 +64,14 @@ void main() {
     service.loadError = null;
     await c.read(llmViewModelProvider.notifier).retry();
     expect(c.read(llmViewModelProvider), isA<LlmReady>());
+  });
+
+  test('a load finishing after the container is disposed is ignored', () async {
+    final service = SlowLlmService();
+    final c = ProviderContainer(overrides: [llmServiceProvider.overrideWithValue(service)]);
+    c.read(llmViewModelProvider);
+    c.dispose();
+    service.loaded.complete();
+    await Future<void>.delayed(Duration.zero);
   });
 }

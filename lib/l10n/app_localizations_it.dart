@@ -158,4 +158,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsTitle => 'Impostazioni';
+
+  @override
+  String get newChatFailed =>
+      'Non è stato possibile iniziare la chat. Riprova.';
 }

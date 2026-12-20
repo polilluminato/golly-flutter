@@ -40,9 +40,9 @@ class LlmViewModel extends _$LlmViewModel {
   Future<void> _load() async {
     try {
       final info = await ref.read(llmServiceProvider).load();
-      state = LlmState.ready(info, null);
+      if (ref.mounted) state = LlmState.ready(info, null);
     } on Object catch (error) {
-      state = LlmState.failed(error.toString());
+      if (ref.mounted) state = LlmState.failed(error.toString());
     }
   }
 }

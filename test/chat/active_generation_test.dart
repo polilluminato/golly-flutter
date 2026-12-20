@@ -51,7 +51,6 @@ void main() {
     await llm.chat.reply.close();
     await sending;
     expect(active(), isNull);
-    await pump(); // let the metrics' model load settle before the container is disposed
   });
 
   test('null after stream error', () async {

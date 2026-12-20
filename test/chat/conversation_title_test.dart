@@ -8,4 +8,7 @@ void main() {
   });
   test('truncates past 40 characters with an ellipsis', () => expect(titleFromFirstMessage('a' * 41), '${'a' * 40}…'));
   test('keeps exactly 40 characters', () => expect(titleFromFirstMessage('a' * 40), 'a' * 40));
+  test('never splits an emoji at the cut', () {
+    expect(titleFromFirstMessage('${'a' * 39}😀😀'), '${'a' * 39}😀…');
+  });
 }

@@ -120,6 +120,11 @@ class ConversationViewModel extends _$ConversationViewModel {
     state = AsyncData(current.copyWith(pendingImagePaths: current.pendingImagePaths.where((p) => p != path).toList()));
   }
 
+  Future<void> renameConversation(String title) async {
+    await _repo.renameConversation(conversationId, title);
+    _update((s) => s.copyWith(title: title));
+  }
+
   Future<void> deleteConversation() async {
     _isDeleted = true;
     if (state.value?.isGenerating ?? false) await stop();

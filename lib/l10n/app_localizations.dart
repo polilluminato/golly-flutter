@@ -351,6 +351,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impostazioni'**
   String get settingsTitle;
+
+  /// No description provided for @newChatFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è stato possibile iniziare la chat. Riprova.'**
+  String get newChatFailed;
 }
 
 class _AppLocalizationsDelegate

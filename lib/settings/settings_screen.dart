@@ -9,15 +9,15 @@ import '../llm/llm_view_model.dart';
 const String _noValue = '–';
 
 /// Backend and speed of the last answer, to compare devices and models.
-class DiagnosticsScreen extends ConsumerWidget {
-  const DiagnosticsScreen({super.key});
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(llmViewModelProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.diagnostics)),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: switch (state) {
         LlmReady(:final info, :final lastMetrics) => ListView(children: [
           _Row(label: l10n.diagModel, value: info.modelFileName),

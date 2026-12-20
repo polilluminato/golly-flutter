@@ -106,9 +106,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get generationFailed => 'La risposta si è interrotta per un errore.';
 
   @override
-  String get diagnostics => 'Diagnostica';
-
-  @override
   String get diagModel => 'Modello';
 
   @override
@@ -155,4 +152,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get selectConversation => 'Seleziona una conversazione';
+
+  @override
+  String get navNewChat => 'Nuova chat';
+
+  @override
+  String get settingsTitle => 'Impostazioni';
 }

@@ -256,12 +256,6 @@ abstract class AppLocalizations {
   /// **'La risposta si è interrotta per un errore.'**
   String get generationFailed;
 
-  /// No description provided for @diagnostics.
-  ///
-  /// In it, this message translates to:
-  /// **'Diagnostica'**
-  String get diagnostics;
-
   /// No description provided for @diagModel.
   ///
   /// In it, this message translates to:
@@ -345,6 +339,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Seleziona una conversazione'**
   String get selectConversation;
+
+  /// No description provided for @navNewChat.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova chat'**
+  String get navNewChat;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get settingsTitle;
 }
 
 class _AppLocalizationsDelegate

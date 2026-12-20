@@ -14,7 +14,7 @@ class SetupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(setupViewModelProvider, (_, next) {
-      if (next is SetupReady) context.go(Routes.conversations);
+      if (next is SetupReady) context.go(Routes.newChat);
     });
     final state = ref.watch(setupViewModelProvider);
     return Scaffold(

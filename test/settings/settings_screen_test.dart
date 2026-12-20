@@ -1,4 +1,4 @@
-import 'package:flutter_local_ai/diagnostics/diagnostics_screen.dart';
+import 'package:flutter_local_ai/settings/settings_screen.dart';
 import 'package:flutter_local_ai/llm/generation_metrics.dart';
 import 'package:flutter_local_ai/llm/llm_service.dart';
 import 'package:flutter_local_ai/llm/llm_view_model.dart';
@@ -22,7 +22,7 @@ void main() {
       tokenCount: 120,
       total: Duration(milliseconds: 7500),
     );
-    await pumpApp(tester, const DiagnosticsScreen(),
+    await pumpApp(tester, const SettingsScreen(),
         overrides: [llmViewModelProvider.overrideWith(() => FixedLlm(const LlmState.ready(info, metrics)))]);
     expect(find.text('gemma-4-E4B-it.litertlm'), findsOneWidget);
     expect(find.text('GPU'), findsOneWidget);
@@ -31,7 +31,7 @@ void main() {
   });
 
   testWidgets('without metrics shows dashes', (tester) async {
-    await pumpApp(tester, const DiagnosticsScreen(),
+    await pumpApp(tester, const SettingsScreen(),
         overrides: [llmViewModelProvider.overrideWith(() => FixedLlm(const LlmState.ready(info, null)))]);
     expect(find.text('–'), findsNWidgets(2));
   });

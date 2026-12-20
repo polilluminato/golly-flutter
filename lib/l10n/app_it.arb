@@ -68,7 +68,6 @@
   "send": "Invia",
   "stop": "Interrompi",
   "generationFailed": "La risposta si è interrotta per un errore.",
-  "diagnostics": "Diagnostica",
   "diagModel": "Modello",
   "diagBackend": "Backend",
   "diagTimeToFirstToken": "Tempo alla prima parola",
@@ -96,5 +95,7 @@
   "leaveGenerationStay": "Resta",
   "leaveGenerationLeave": "Esci comunque",
   "newChatGreeting": "Di cosa vuoi parlare?",
-  "selectConversation": "Seleziona una conversazione"
+  "selectConversation": "Seleziona una conversazione",
+  "navNewChat": "Nuova chat",
+  "settingsTitle": "Impostazioni"
 }

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../app/app_shell.dart' show wideLayoutBreakpoint;
 import '../data/providers/database_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../routing/app_router.dart';
@@ -18,10 +19,9 @@ part 'conversations_screen.g.dart';
 @riverpod
 Stream<List<ConversationSummary>> conversations(Ref ref) => ref.watch(chatRepositoryProvider).watchConversations();
 
-const double _wideBreakpoint = 600;
 const double _listWidth = 360;
 
-/// The conversation list; from [_wideBreakpoint] up, also the selected chat beside it.
+/// The conversation list; from [wideLayoutBreakpoint] up, also the selected chat beside it.
 class ConversationsScreen extends StatelessWidget {
   const ConversationsScreen({super.key, this.selectedId});
   final int? selectedId;
@@ -32,7 +32,7 @@ class ConversationsScreen extends StatelessWidget {
     final selectedId = this.selectedId;
     return LayoutBuilder(builder: (context, constraints) {
       final list = _ConversationList(selectedId: selectedId);
-      if (constraints.maxWidth < _wideBreakpoint) return list;
+      if (constraints.maxWidth < wideLayoutBreakpoint) return list;
       return Row(children: [
         SizedBox(width: _listWidth, child: list),
         const VerticalDivider(width: 1),

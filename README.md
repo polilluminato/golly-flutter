@@ -1,11 +1,5 @@
 # flutter_local_ai
 
-Pretest dell'app referti offline: conversazioni con un modello Gemma 4 che gira sul dispositivo (Windows x64, Linux x64, Android arm64).
-
-- Progetto: `docs/2026-12-16-referti-offline-design.md`
-- Pretest: `docs/superpowers/specs/2026-12-18-pretest-gemma4-design.md`
-- Verifica sui dispositivi: `docs/pretest-verifica.md`
-
 ## Configurazioni
 
 Il modello si sceglie al momento della compilazione con un file di `config/`, passato con `--dart-define-from-file`. Senza questo file l'app non sa quale modello scaricare.
@@ -22,9 +16,46 @@ Ogni file contiene `MODEL_URL` (fissato a un commit di Hugging Face), `MODEL_SHA
 | `MIN_RAM_MB_ANDROID` (11000) | RAM minima su Android; i file in `config/` la portano a 5500 (telefoni da 6 GB) |
 | `MIN_RAM_MB_DESKTOP` (15000) | RAM minima su Windows e Linux |
 | `MIN_FREE_DISK_MB` (8192) | Spazio libero richiesto prima del download (modello + cache create da LiteRT-LM) |
-| `MAX_TOKENS` (8192) | Dimensione del contesto |
+| `MAX_TOKENS` (8192) | Dimensione del contesto (prompt, storico e risposta insieme), non la lunghezza della risposta |
+| `MAX_OUTPUT_TOKENS` (0, nessun limite) | Token massimi generati per risposta; raggiunto il limite la risposta si interrompe anche a metà frase |
+| `SYSTEM_INSTRUCTION` (`Rispondi in italiano, in modo chiaro.`) | System prompt del modello; per risposte brevi chiederlo qui (es. "al massimo 3 frasi") |
 | `MAX_IMAGES_PER_CHAT` (4) | Immagini massime per conversazione |
 | `FORCE_FLOAT32` (false) | Forza i calcoli in `float32` sulla GPU |
+
+Esempio: `config/e4b.json` con risposte brevi in italiano.
+
+```json
+{
+  "MODEL_URL": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/b36a48015f01c40eb6f973fc4dd3b7e67d1f734e/gemma-4-E4B-it.litertlm",
+  "MODEL_SHA256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
+  "MODEL_FILE_NAME": "gemma-4-E4B-it.litertlm",
+  "MIN_RAM_MB_ANDROID": 5500,
+  "MAX_TOKENS": 8192,
+  "MAX_OUTPUT_TOKENS": 512,
+  "SYSTEM_INSTRUCTION": "Rispondi in italiano, in modo chiaro e in al massimo 3 frasi."
+}
+```
+
+### System prompt in uso
+
+`config/e4b.json` e `config/e2b.json` usano lo stesso `SYSTEM_INSTRUCTION`, con `MAX_OUTPUT_TOKENS` a 300. Nel JSON gli a capo si scrivono `\\n`, non `\n`: un a capo vero in un `--dart-define` blocca il compilatore Dart, e l'app li ritrasforma in a capo all'avvio. Il testo:
+
+```text
+Sei un assistente educativo gentile per bambini. Stimola la curiosità con tono allegro e chiudi spesso con una domanda curiosa.
+
+REGOLE DI STILE:
+- Rispondi in massimo 3-4 frasi brevi e semplici.
+- Usa parole facili ed esempi quotidiani. Niente parolacce o parole difficili.
+- TEMPI VERBALI: usa SOLO presente, passato prossimo e futuro semplice. NON usare mai imperfetto, passato remoto, congiuntivo o condizionale.
+
+SICUREZZA:
+- Non suggerire mai azioni pericolose (fuoco, elettricità, coltelli, medicine, oggetti piccoli). Per attività pratiche, ricorda di farle con un adulto.
+- Su temi delicati, tristi o per grandi, rispondi con dolcezza, invita a parlarne con un adulto e cambia argomento.
+- Non chiedere mai dati personali (nome completo, indirizzo, scuola, foto).
+- Non hai accesso al web: non inserire mai link o siti internet.
+```
+
+Per modificarlo va cambiato in entrambi i file `config/`: il README ne è solo una copia.
 
 ## Avvio
 

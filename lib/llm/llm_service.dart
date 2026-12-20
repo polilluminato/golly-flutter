@@ -52,7 +52,11 @@ class EdgeAiLlmService implements LlmService {
   // The library trims the oldest history near maxTokens: no token counting here.
   @override
   Future<LlmChat> openChat(List<Message> history) async {
-    final chat = await _loaded.openChat(supportImage: true, systemInstruction: Env.systemInstruction);
+    final chat = await _loaded.openChat(
+      supportImage: true,
+      systemInstruction: Env.systemInstruction,
+      maxOutputTokens: Env.maxOutputTokens > 0 ? Env.maxOutputTokens : null,
+    );
     if (history.isNotEmpty) await chat.clearHistory(replayHistory: history);
     return _EdgeAiChat(chat);
   }

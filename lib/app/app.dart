@@ -11,7 +11,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      theme: ThemeData(colorSchemeSeed: Colors.teal, brightness: Brightness.dark),
       locale: appLocale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: const [appLocale],

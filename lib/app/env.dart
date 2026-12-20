@@ -15,6 +15,12 @@ abstract final class Env {
   static const int maxImagesPerChat = int.fromEnvironment('MAX_IMAGES_PER_CHAT', defaultValue: 4);
   static const bool isFloat32Forced = bool.fromEnvironment('FORCE_FLOAT32');
 
-  /// Model prompt, not UI text: fixed by the spec, not localized.
-  static const String systemInstruction = 'Rispondi in italiano, in modo chiaro.';
+  /// Model prompt, not UI text: not localized.
+  /// A real newline in a dart-define breaks the Dart compiler: config files write `\\n`, turned back here.
+  static final String systemInstruction = const String.fromEnvironment(
+    'SYSTEM_INSTRUCTION',
+    defaultValue: 'Rispondi in italiano, in modo chiaro.',
+  ).replaceAll(r'\n', '\n');
+  /// Cap on generated tokens per reply; 0 = no cap. The engine cuts the reply mid-sentence when it hits it.
+  static const int maxOutputTokens = int.fromEnvironment('MAX_OUTPUT_TOKENS');
 }

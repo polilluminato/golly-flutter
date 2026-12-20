@@ -10,6 +10,7 @@ import '../data/providers/database_provider.dart';
 import '../llm/generation_metrics.dart';
 import '../llm/llm_service.dart';
 import '../llm/llm_view_model.dart';
+import 'active_generation.dart';
 import 'chat_models.dart';
 import 'chat_repository.dart';
 
@@ -45,11 +46,13 @@ class ConversationViewModel extends _$ConversationViewModel {
   // and ref.read throws once the provider is disposed.
   late ChatRepository _repo;
   late LlmService _llm;
+  late ActiveGeneration _activeGeneration;
 
   @override
   Future<ConversationState> build(int conversationId) async {
     _repo = ref.read(chatRepositoryProvider);
     _llm = ref.read(llmServiceProvider);
+    _activeGeneration = ref.read(activeGenerationProvider.notifier);
     ref.onDispose(_closeChat);
     final summary = await _repo.conversation(conversationId);
     return ConversationState(
@@ -66,13 +69,22 @@ class ConversationViewModel extends _$ConversationViewModel {
     final images = current.pendingImagePaths;
     // Mark generating before any await so a second tap cannot slip through.
     state = AsyncData(current.copyWith(isGenerating: true, streamingText: '', hasGenerationError: false, pendingImagePaths: []));
+    _activeGeneration.start(conversationId);
+    try {
+      await _sendAndGenerate(text.trim(), images, current.messages);
+    } finally {
+      _activeGeneration.finish(conversationId);
+    }
+  }
+
+  Future<void> _sendAndGenerate(String text, List<String> images, List<ChatMessage> previous) async {
     final Stream<String> tokens;
     try {
-      await _repo.addMessage(conversationId: conversationId, role: ChatRole.user, body: text.trim(), imagePaths: images);
+      await _repo.addMessage(conversationId: conversationId, role: ChatRole.user, body: text, imagePaths: images);
       await _refreshMessages();
-      final chat = await _ensureChat(current.messages);
+      final chat = await _ensureChat(previous);
       if (chat == null) return;
-      tokens = chat.send(text: text.trim(), images: await _readImages(images));
+      tokens = chat.send(text: text, images: await _readImages(images));
     } on Object {
       _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: true));
       return;

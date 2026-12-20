@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ConversationState {
 
- String get title; String get uuid; List<ChatMessage> get messages; String get streamingText; bool get isGenerating; bool get hasGenerationError; List<String> get pendingImagePaths;
+ String get title; String get uuid; List<ChatMessage> get messages; String get streamingText; bool get isGenerating; bool get hasGenerationError;
 /// Create a copy of ConversationState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ConversationStateCopyWith<ConversationState> get copyWith => _$ConversationStat
 @override
 bool operator ==(Object other) {
   final _this = this as ConversationState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationState&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.uuid, _this.uuid) || other.uuid == _this.uuid)&&const DeepCollectionEquality().equals(other.messages, _this.messages)&&(identical(other.streamingText, _this.streamingText) || other.streamingText == _this.streamingText)&&(identical(other.isGenerating, _this.isGenerating) || other.isGenerating == _this.isGenerating)&&(identical(other.hasGenerationError, _this.hasGenerationError) || other.hasGenerationError == _this.hasGenerationError)&&const DeepCollectionEquality().equals(other.pendingImagePaths, _this.pendingImagePaths));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationState&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.uuid, _this.uuid) || other.uuid == _this.uuid)&&const DeepCollectionEquality().equals(other.messages, _this.messages)&&(identical(other.streamingText, _this.streamingText) || other.streamingText == _this.streamingText)&&(identical(other.isGenerating, _this.isGenerating) || other.isGenerating == _this.isGenerating)&&(identical(other.hasGenerationError, _this.hasGenerationError) || other.hasGenerationError == _this.hasGenerationError));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ConversationState;
-  return Object.hash(runtimeType,_this.title,_this.uuid,const DeepCollectionEquality().hash(_this.messages),_this.streamingText,_this.isGenerating,_this.hasGenerationError,const DeepCollectionEquality().hash(_this.pendingImagePaths));
+  return Object.hash(runtimeType,_this.title,_this.uuid,const DeepCollectionEquality().hash(_this.messages),_this.streamingText,_this.isGenerating,_this.hasGenerationError);
 }
 
 @override
 String toString() {
   final _this = this as ConversationState;
-  return 'ConversationState(title: ${_this.title}, uuid: ${_this.uuid}, messages: ${_this.messages}, streamingText: ${_this.streamingText}, isGenerating: ${_this.isGenerating}, hasGenerationError: ${_this.hasGenerationError}, pendingImagePaths: ${_this.pendingImagePaths})';
+  return 'ConversationState(title: ${_this.title}, uuid: ${_this.uuid}, messages: ${_this.messages}, streamingText: ${_this.streamingText}, isGenerating: ${_this.isGenerating}, hasGenerationError: ${_this.hasGenerationError})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ConversationStateCopyWith<$Res>  {
   factory $ConversationStateCopyWith(ConversationState value, $Res Function(ConversationState) _then) = _$ConversationStateCopyWithImpl;
 @useResult
 $Res call({
- String title, String uuid, List<ChatMessage> messages, String streamingText, bool isGenerating, bool hasGenerationError, List<String> pendingImagePaths
+ String title, String uuid, List<ChatMessage> messages, String streamingText, bool isGenerating, bool hasGenerationError
 });
 
 
@@ -68,7 +68,7 @@ class _$ConversationStateCopyWithImpl<$Res>
 
 /// Create a copy of ConversationState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? uuid = null,Object? messages = null,Object? streamingText = null,Object? isGenerating = null,Object? hasGenerationError = null,Object? pendingImagePaths = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? uuid = null,Object? messages = null,Object? streamingText = null,Object? isGenerating = null,Object? hasGenerationError = null,}) {
   return _then(ConversationState(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
@@ -76,8 +76,7 @@ as String,messages: null == messages ? _self.messages : messages // ignore: cast
 as List<ChatMessage>,streamingText: null == streamingText ? _self.streamingText : streamingText // ignore: cast_nullable_to_non_nullable
 as String,isGenerating: null == isGenerating ? _self.isGenerating : isGenerating // ignore: cast_nullable_to_non_nullable
 as bool,hasGenerationError: null == hasGenerationError ? _self.hasGenerationError : hasGenerationError // ignore: cast_nullable_to_non_nullable
-as bool,pendingImagePaths: null == pendingImagePaths ? _self.pendingImagePaths : pendingImagePaths // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as bool,
   ));
 }
 
@@ -162,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String uuid,  List<ChatMessage> messages,  String streamingText,  bool isGenerating,  bool hasGenerationError,  List<String> pendingImagePaths)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String uuid,  List<ChatMessage> messages,  String streamingText,  bool isGenerating,  bool hasGenerationError)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationState() when $default != null:
-return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.isGenerating,_that.hasGenerationError,_that.pendingImagePaths);case _:
+return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.isGenerating,_that.hasGenerationError);case _:
   return orElse();
 
 }
@@ -183,10 +182,10 @@ return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String uuid,  List<ChatMessage> messages,  String streamingText,  bool isGenerating,  bool hasGenerationError,  List<String> pendingImagePaths)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String uuid,  List<ChatMessage> messages,  String streamingText,  bool isGenerating,  bool hasGenerationError)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationState():
-return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.isGenerating,_that.hasGenerationError,_that.pendingImagePaths);case _:
+return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.isGenerating,_that.hasGenerationError);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +202,10 @@ return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String uuid,  List<ChatMessage> messages,  String streamingText,  bool isGenerating,  bool hasGenerationError,  List<String> pendingImagePaths)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String uuid,  List<ChatMessage> messages,  String streamingText,  bool isGenerating,  bool hasGenerationError)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationState() when $default != null:
-return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.isGenerating,_that.hasGenerationError,_that.pendingImagePaths);case _:
+return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.isGenerating,_that.hasGenerationError);case _:
   return null;
 
 }
@@ -217,8 +216,8 @@ return $default(_that.title,_that.uuid,_that.messages,_that.streamingText,_that.
 /// @nodoc
 
 
-class _ConversationState extends ConversationState {
-  const _ConversationState({required this.title, required this.uuid, required  List<ChatMessage> messages, this.streamingText = '', this.isGenerating = false, this.hasGenerationError = false,  List<String> pendingImagePaths = const <String>[]}): _messages = messages,_pendingImagePaths = pendingImagePaths,super._();
+class _ConversationState implements ConversationState {
+  const _ConversationState({required this.title, required this.uuid, required  List<ChatMessage> messages, this.streamingText = '', this.isGenerating = false, this.hasGenerationError = false}): _messages = messages;
   
 
 @override final  String title;
@@ -233,13 +232,6 @@ class _ConversationState extends ConversationState {
 @override@JsonKey() final  String streamingText;
 @override@JsonKey() final  bool isGenerating;
 @override@JsonKey() final  bool hasGenerationError;
- final  List<String> _pendingImagePaths;
-@override@JsonKey() List<String> get pendingImagePaths {
-  if (_pendingImagePaths is EqualUnmodifiableListView) return _pendingImagePaths;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_pendingImagePaths);
-}
-
 
 /// Create a copy of ConversationState
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +243,18 @@ _$ConversationStateCopyWith<_ConversationState> get copyWith => __$ConversationS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationState&&(identical(other.title, title) || other.title == title)&&(identical(other.uuid, uuid) || other.uuid == uuid)&&const DeepCollectionEquality().equals(other.messages, _messages)&&(identical(other.streamingText, streamingText) || other.streamingText == streamingText)&&(identical(other.isGenerating, isGenerating) || other.isGenerating == isGenerating)&&(identical(other.hasGenerationError, hasGenerationError) || other.hasGenerationError == hasGenerationError)&&const DeepCollectionEquality().equals(other.pendingImagePaths, _pendingImagePaths));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationState&&(identical(other.title, title) || other.title == title)&&(identical(other.uuid, uuid) || other.uuid == uuid)&&const DeepCollectionEquality().equals(other.messages, _messages)&&(identical(other.streamingText, streamingText) || other.streamingText == streamingText)&&(identical(other.isGenerating, isGenerating) || other.isGenerating == isGenerating)&&(identical(other.hasGenerationError, hasGenerationError) || other.hasGenerationError == hasGenerationError));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,uuid,const DeepCollectionEquality().hash(_messages),streamingText,isGenerating,hasGenerationError,const DeepCollectionEquality().hash(_pendingImagePaths));
+    return Object.hash(runtimeType,title,uuid,const DeepCollectionEquality().hash(_messages),streamingText,isGenerating,hasGenerationError);
 }
 
 @override
 String toString() {
-    return 'ConversationState(title: $title, uuid: $uuid, messages: $messages, streamingText: $streamingText, isGenerating: $isGenerating, hasGenerationError: $hasGenerationError, pendingImagePaths: $pendingImagePaths)';
+    return 'ConversationState(title: $title, uuid: $uuid, messages: $messages, streamingText: $streamingText, isGenerating: $isGenerating, hasGenerationError: $hasGenerationError)';
 }
 
 
@@ -273,7 +265,7 @@ abstract mixin class _$ConversationStateCopyWith<$Res> implements $ConversationS
   factory _$ConversationStateCopyWith(_ConversationState value, $Res Function(_ConversationState) _then) = __$ConversationStateCopyWithImpl;
 @override @useResult
 $Res call({
- String title, String uuid, List<ChatMessage> messages, String streamingText, bool isGenerating, bool hasGenerationError, List<String> pendingImagePaths
+ String title, String uuid, List<ChatMessage> messages, String streamingText, bool isGenerating, bool hasGenerationError
 });
 
 
@@ -290,7 +282,7 @@ class __$ConversationStateCopyWithImpl<$Res>
 
 /// Create a copy of ConversationState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? uuid = null,Object? messages = null,Object? streamingText = null,Object? isGenerating = null,Object? hasGenerationError = null,Object? pendingImagePaths = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? uuid = null,Object? messages = null,Object? streamingText = null,Object? isGenerating = null,Object? hasGenerationError = null,}) {
   return _then(_ConversationState(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
@@ -298,8 +290,7 @@ as String,messages: null == messages ? _self._messages : messages // ignore: cas
 as List<ChatMessage>,streamingText: null == streamingText ? _self.streamingText : streamingText // ignore: cast_nullable_to_non_nullable
 as String,isGenerating: null == isGenerating ? _self.isGenerating : isGenerating // ignore: cast_nullable_to_non_nullable
 as bool,hasGenerationError: null == hasGenerationError ? _self.hasGenerationError : hasGenerationError // ignore: cast_nullable_to_non_nullable
-as bool,pendingImagePaths: null == pendingImagePaths ? _self._pendingImagePaths : pendingImagePaths // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as bool,
   ));
 }
 

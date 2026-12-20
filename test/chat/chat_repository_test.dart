@@ -28,8 +28,9 @@ void main() {
   });
 
   Future<String> savedImage(String name) async {
-    final source = File('${dir.path}/$name')..writeAsBytesSync([1, 2, 3]);
-    return images.save(source.path);
+    final image = File('${images.root.path}/$name')..createSync(recursive: true);
+    image.writeAsBytesSync([1, 2, 3]);
+    return image.path;
   }
 
   test('deleting a conversation removes messages, image rows and image files', () async {

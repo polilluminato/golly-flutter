@@ -1,11 +1,8 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../app/env.dart';
 import '../data/providers/database_provider.dart';
 import '../llm/generation_metrics.dart';
 import '../llm/llm_service.dart';
@@ -19,7 +16,6 @@ part 'conversation_view_model.g.dart';
 
 @freezed
 abstract class ConversationState with _$ConversationState {
-  const ConversationState._();
   const factory ConversationState({
     required String title,
     required String uuid,
@@ -27,13 +23,7 @@ abstract class ConversationState with _$ConversationState {
     @Default('') String streamingText,
     @Default(false) bool isGenerating,
     @Default(false) bool hasGenerationError,
-    @Default(<String>[]) List<String> pendingImagePaths,
   }) = _ConversationState;
-
-  int get _imageCount => messages.fold(pendingImagePaths.length, (sum, m) => sum + m.imagePaths.length);
-
-  /// The engine accepts at most Env.maxImagesPerChat images per conversation.
-  bool get canAttachImage => !isGenerating && _imageCount < Env.maxImagesPerChat;
 }
 
 @riverpod
@@ -65,26 +55,25 @@ class ConversationViewModel extends _$ConversationViewModel {
   Future<void> send(String text) async {
     final current = state.value;
     if (current == null || current.isGenerating) return;
-    if (text.trim().isEmpty && current.pendingImagePaths.isEmpty) return;
-    final images = current.pendingImagePaths;
+    if (text.trim().isEmpty) return;
     // Mark generating before any await so a second tap cannot slip through.
-    state = AsyncData(current.copyWith(isGenerating: true, streamingText: '', hasGenerationError: false, pendingImagePaths: []));
+    state = AsyncData(current.copyWith(isGenerating: true, streamingText: '', hasGenerationError: false));
     _activeGeneration.start(conversationId);
     try {
-      await _sendAndGenerate(text.trim(), images, current.messages);
+      await _sendAndGenerate(text.trim(), current.messages);
     } finally {
       _activeGeneration.finish(conversationId);
     }
   }
 
-  Future<void> _sendAndGenerate(String text, List<String> images, List<ChatMessage> previous) async {
+  Future<void> _sendAndGenerate(String text, List<ChatMessage> previous) async {
     final Stream<String> tokens;
     try {
-      await _repo.addMessage(conversationId: conversationId, role: ChatRole.user, body: text, imagePaths: images);
+      await _repo.addMessage(conversationId: conversationId, role: ChatRole.user, body: text);
       await _refreshMessages();
       final chat = await _ensureChat(previous);
       if (chat == null) return;
-      tokens = chat.send(text: text, images: await _readImages(images));
+      tokens = chat.send(text: text);
     } on Object {
       _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: true));
       return;
@@ -105,20 +94,6 @@ class ConversationViewModel extends _$ConversationViewModel {
   }
 
   Future<void> stop() async => _chat?.stop();
-
-  Future<void> attachImage(String sourcePath) async {
-    final current = state.value;
-    if (current == null || !current.canAttachImage) return;
-    final saved = await ref.read(imageStoreProvider).save(sourcePath);
-    state = AsyncData(current.copyWith(pendingImagePaths: [...current.pendingImagePaths, saved]));
-  }
-
-  Future<void> removePendingImage(String path) async {
-    final current = state.value;
-    if (current == null) return;
-    await ref.read(imageStoreProvider).deleteAll([path]);
-    state = AsyncData(current.copyWith(pendingImagePaths: current.pendingImagePaths.where((p) => p != path).toList()));
-  }
 
   Future<void> renameConversation(String title) async {
     await _repo.renameConversation(conversationId, title);
@@ -168,8 +143,6 @@ class ConversationViewModel extends _$ConversationViewModel {
     final current = state.value;
     if (current != null) state = AsyncData(change(current));
   }
-
-  Future<List<Uint8List>> _readImages(List<String> paths) => Future.wait(paths.map((p) => File(p).readAsBytes()));
 
   Future<void> _closeChat() async {
     final chat = _chat;

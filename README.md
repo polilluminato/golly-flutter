@@ -1,5 +1,7 @@
 # Golly
 
+<p align="center"><img src="assets/mascotte/golly.png" alt="Golly, la mascotte: un piccolo gorilla robot che saluta" width="200"></p>
+
 App di prova di un assistente per bambini completamente offline. Le conversazioni avvengono con un modello Gemma 4 che gira sul dispositivo (Windows x64, Linux x64, Android arm64): dopo il primo download del modello l'app non usa internet. L'obiettivo è sostenere l'apprendimento del bambino con contenuti generati dal modello e guidati da un system prompt dedicato (vedi [System prompt in uso](#system-prompt-in-uso)).
 
 ## Configurazioni

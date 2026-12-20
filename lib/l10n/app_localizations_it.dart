@@ -154,4 +154,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get leaveGenerationLeave => 'Esci comunque';
+
+  @override
+  String get newChatGreeting => 'Di cosa vuoi parlare?';
 }

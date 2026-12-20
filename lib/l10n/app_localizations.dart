@@ -345,6 +345,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Esci comunque'**
   String get leaveGenerationLeave;
+
+  /// No description provided for @newChatGreeting.
+  ///
+  /// In it, this message translates to:
+  /// **'Di cosa vuoi parlare?'**
+  String get newChatGreeting;
 }
 
 class _AppLocalizationsDelegate

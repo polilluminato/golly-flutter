@@ -96,5 +96,6 @@
   "leaveGenerationTitle": "Vuoi uscire dalla chat?",
   "leaveGenerationBody": "Il bot sta ancora scrivendo. Se esci adesso la risposta si fermerà qui e terremo solo la parte già scritta.",
   "leaveGenerationStay": "Resta",
-  "leaveGenerationLeave": "Esci comunque"
+  "leaveGenerationLeave": "Esci comunque",
+  "newChatGreeting": "Di cosa vuoi parlare?"
 }

@@ -38,13 +38,6 @@ Future<void> pumpList(WidgetTester tester, {required Size size, int? selectedId,
   await tester.pump();
 }
 
-/// Like pumpAndSettle for screens with an endless spinner: lets route animations finish.
-Future<void> settle(WidgetTester tester) async {
-  for (var i = 0; i < 10; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
-
 ListTile tile(WidgetTester tester, String title) => tester.widget<ListTile>(find.widgetWithText(ListTile, title));
 
 void main() {

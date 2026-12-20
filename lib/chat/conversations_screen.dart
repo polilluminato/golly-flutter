@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -20,7 +22,10 @@ part 'conversations_screen.g.dart';
 @riverpod
 Stream<List<ConversationSummary>> conversations(Ref ref) => ref.watch(chatRepositoryProvider).watchConversations();
 
-const double _listWidth = 360;
+const double _maxListWidth = 360;
+
+/// Share of the window for the list, so narrow desktop windows keep room for the chat.
+const double _listWidthFactor = 0.4;
 
 /// The conversation list; on wide windows ([isWideLayout]), also the selected chat beside it.
 class ConversationsScreen extends StatelessWidget {
@@ -34,7 +39,7 @@ class ConversationsScreen extends StatelessWidget {
     final list = _ConversationList(selectedId: selectedId);
     if (!isWideLayout(context)) return list;
     return Row(children: [
-      SizedBox(width: _listWidth, child: list),
+      SizedBox(width: min(_maxListWidth, MediaQuery.sizeOf(context).width * _listWidthFactor), child: list),
       const VerticalDivider(width: 1),
       Expanded(
         child: selectedId == null
@@ -55,7 +60,8 @@ class _ConversationList extends ConsumerWidget {
     final items = ref.watch(conversationsProvider).value ?? const [];
     final activeId = ref.watch(activeGenerationProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.conversationsTitle)),
+      // The list is the branch root on narrow screens; on wide ones the split view sits on top of it, but never "goes back".
+      appBar: AppBar(automaticallyImplyLeading: false, title: Text(l10n.conversationsTitle)),
       body: items.isEmpty
           ? Center(child: Text(l10n.noConversations))
           : ListView(children: [
@@ -93,8 +99,9 @@ class _ConversationTile extends ConsumerWidget {
   /// The chat open beside the list is deleted through its view model, which stops its reply, then the pane closes.
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     if (!isSelected) return ref.read(chatRepositoryProvider).deleteConversation(conversation.id);
+    final router = GoRouter.of(context); // read before the await: the tile may be gone once the row is deleted
     await ref.read(conversationViewModelProvider(conversation.id).notifier).deleteConversation();
-    if (context.mounted) context.go(Routes.conversations);
+    router.go(Routes.conversations);
   }
 
   @override

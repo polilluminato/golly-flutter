@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../chat/chat_screen_test.dart' show FixedConversation, FixedLlm;
 import '../chat/new_chat_screen_test.dart' show FixedActive;
+import '../helpers/pump_app.dart' show settle;
 
 GoRouter testRouter() => GoRouter(
   initialLocation: '/new',
@@ -86,7 +87,7 @@ void main() {
   testWidgets('bar hidden on chat location', (tester) async {
     final router = await pumpShell(tester, 400);
     router.go('/conversations/1');
-    await tester.pump(const Duration(seconds: 1)); // the loading chat spins forever: no pumpAndSettle
+    await settle(tester); // the loading chat spins forever: no pumpAndSettle
     expect(find.byType(NavigationBar), findsNothing);
   });
 
@@ -100,20 +101,20 @@ void main() {
   testWidgets('resize keeps open chat', (tester) async {
     final router = await pumpShell(tester, 400);
     router.go('/conversations/1');
-    await tester.pump(const Duration(seconds: 1)); // the loading chat spins forever: no pumpAndSettle
+    await settle(tester); // the loading chat spins forever: no pumpAndSettle
     expect(find.byType(ChatScreen), findsOneWidget);
     expect(find.byType(ConversationsScreen), findsNothing);
     tester.view.physicalSize = const Size(1000, 800);
-    await tester.pump();
+    await settle(tester);
     expect(tester.widget<ConversationsScreen>(find.byType(ConversationsScreen)).selectedId, 1);
   });
 
   testWidgets('re-tapping Conversazioni during generation keeps the open chat', (tester) async {
     final router = await pumpShell(tester, 1000, active: 1);
     router.go('/conversations/1');
-    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
     await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Conversazioni')));
-    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
     expect(router.state.uri.path, '/conversations/1');
     expect(tester.widget<ConversationsScreen>(find.byType(ConversationsScreen)).selectedId, 1);
   });
@@ -122,7 +123,14 @@ void main() {
     final router = await pumpShell(tester, 650);
     expect(find.byType(NavigationRail), findsOneWidget);
     router.go('/conversations/1');
-    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
     expect(tester.widget<ConversationsScreen>(find.byType(ConversationsScreen)).selectedId, 1);
+  });
+
+  testWidgets('split view list shows no back arrow', (tester) async {
+    final router = await pumpShell(tester, 1000);
+    router.go('/conversations/1');
+    await settle(tester);
+    expect(find.byType(BackButton), findsNothing);
   });
 }

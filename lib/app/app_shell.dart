@@ -36,38 +36,36 @@ class AppShell extends ConsumerWidget {
       (Icons.chat_bubble_outline, Icons.chat_bubble, l10n.conversationsTitle),
       (Icons.settings_outlined, Icons.settings, l10n.settingsTitle),
     ];
-    return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth < wideLayoutBreakpoint) {
-        return Scaffold(
-          body: shell,
-          bottomNavigationBar: isNavigationHidden
-              ? null
-              : NavigationBar(
-                  selectedIndex: shell.currentIndex,
-                  onDestinationSelected: goBranch,
-                  destinations: [
-                    for (final (icon, selectedIcon, label) in destinations)
-                      NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selectedIcon), label: label),
-                  ],
-                ),
-        );
-      }
+    if (!isWideLayout(context)) {
       return Scaffold(
-        body: Row(children: [
-          NavigationRail(
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: goBranch,
-            labelType: NavigationRailLabelType.all,
-            destinations: [
-              for (final (icon, selectedIcon, label) in destinations)
-                NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(selectedIcon), label: Text(label)),
-            ],
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(child: shell),
-        ]),
+        body: shell,
+        bottomNavigationBar: isNavigationHidden
+            ? null
+            : NavigationBar(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: goBranch,
+                destinations: [
+                  for (final (icon, selectedIcon, label) in destinations)
+                    NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selectedIcon), label: label),
+                ],
+              ),
       );
-    });
+    }
+    return Scaffold(
+      body: Row(children: [
+        NavigationRail(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: goBranch,
+          labelType: NavigationRailLabelType.all,
+          destinations: [
+            for (final (icon, selectedIcon, label) in destinations)
+              NavigationRailDestination(icon: Icon(icon), selectedIcon: Icon(selectedIcon), label: Text(label)),
+          ],
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(child: shell),
+      ]),
+    );
   }
 }
 

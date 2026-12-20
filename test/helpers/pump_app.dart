@@ -18,3 +18,10 @@ Future<void> pumpApp(WidgetTester tester, Widget child, {List<Override> override
     ),
   );
 }
+
+/// Like pumpAndSettle for screens with an endless spinner: lets route animations finish.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}

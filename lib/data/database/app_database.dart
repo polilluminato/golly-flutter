@@ -25,10 +25,13 @@ class AppDatabase extends _$AppDatabase {
   );
 
   /// v2: every conversation gets its own uuid v4, used to draw its avatar.
-  /// One transaction: drift does not wrap onUpgrade, and a half-done upgrade would fail forever on "duplicate column".
+  /// One transaction, as drift does not wrap onUpgrade; and idempotent, as drift saves the version only afterwards.
   Future<void> _addConversationUuids() => transaction(() async {
-    await customStatement("ALTER TABLE conversations ADD COLUMN uuid TEXT NOT NULL DEFAULT ''");
-    final rows = await customSelect('SELECT id FROM conversations').get();
+    final columns = await customSelect('PRAGMA table_info(conversations)').get();
+    if (!columns.any((c) => c.read<String>('name') == 'uuid')) {
+      await customStatement("ALTER TABLE conversations ADD COLUMN uuid TEXT NOT NULL DEFAULT ''");
+    }
+    final rows = await customSelect("SELECT id FROM conversations WHERE uuid = ''").get();
     for (final row in rows) {
       await customStatement('UPDATE conversations SET uuid = ? WHERE id = ?', [const Uuid().v4(), row.read<int>('id')]);
     }

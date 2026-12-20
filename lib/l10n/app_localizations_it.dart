@@ -10,7 +10,7 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get appTitle => 'Referti AI';
+  String get appTitle => 'Golly';
 
   @override
   String get setupChecking => 'Controllo del dispositivo…';

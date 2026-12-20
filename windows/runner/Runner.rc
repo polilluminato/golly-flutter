@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.flutterlocalai" "\0"
-            VALUE "FileDescription", "flutter_local_ai" "\0"
+            VALUE "CompanyName", "com.albertobonacina" "\0"
+            VALUE "FileDescription", "Golly" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "flutter_local_ai" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.flutterlocalai. All rights reserved." "\0"
-            VALUE "OriginalFilename", "flutter_local_ai.exe" "\0"
-            VALUE "ProductName", "flutter_local_ai" "\0"
+            VALUE "InternalName", "golly" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.albertobonacina. All rights reserved." "\0"
+            VALUE "OriginalFilename", "golly.exe" "\0"
+            VALUE "ProductName", "Golly" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

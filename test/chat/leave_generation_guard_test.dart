@@ -1,5 +1,5 @@
-import 'package:flutter_local_ai/app/localization.dart';
-import 'package:flutter_local_ai/chat/widgets/leave_generation_guard.dart';
+import 'package:golly/app/localization.dart';
+import 'package:golly/chat/widgets/leave_generation_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter_local_ai/chat/widgets/message_bubble.dart';
+import 'package:golly/chat/widgets/message_bubble.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

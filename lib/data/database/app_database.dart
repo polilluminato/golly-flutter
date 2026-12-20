@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'tables/conversations.dart';
@@ -10,7 +11,15 @@ part 'app_database.g.dart';
 
 @DriftDatabase(tables: [Conversations, Messages, MessageImages])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'app'));
+  // In the app support folder (not drift's default, Documents): the app's data stays in one place of its own.
+  AppDatabase([QueryExecutor? executor])
+    : super(
+        executor ??
+            driftDatabase(
+              name: 'app',
+              native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory),
+            ),
+      );
 
   @override
   int get schemaVersion => 2;

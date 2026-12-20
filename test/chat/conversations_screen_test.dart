@@ -1,10 +1,10 @@
 import 'package:flutter_boring_avatars/flutter_boring_avatars.dart';
-import 'package:flutter_local_ai/chat/active_generation.dart';
-import 'package:flutter_local_ai/chat/chat_models.dart';
-import 'package:flutter_local_ai/chat/conversation_view_model.dart';
-import 'package:flutter_local_ai/chat/conversations_screen.dart';
-import 'package:flutter_local_ai/llm/llm_view_model.dart';
-import 'package:flutter_local_ai/app/localization.dart';
+import 'package:golly/chat/active_generation.dart';
+import 'package:golly/chat/chat_models.dart';
+import 'package:golly/chat/conversation_view_model.dart';
+import 'package:golly/chat/conversations_screen.dart';
+import 'package:golly/llm/llm_view_model.dart';
+import 'package:golly/app/localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

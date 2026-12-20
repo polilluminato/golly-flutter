@@ -1,4 +1,4 @@
-import 'package:flutter_local_ai/setup/device_capabilities.dart';
+import 'package:golly/setup/device_capabilities.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

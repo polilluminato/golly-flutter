@@ -1,4 +1,4 @@
-package com.flutterlocalai.flutter_local_ai
+package com.albertobonacina.golly
 
 import io.flutter.embedding.android.FlutterActivity
 

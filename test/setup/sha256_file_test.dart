@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter_local_ai/setup/sha256_file.dart';
+import 'package:golly/setup/sha256_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

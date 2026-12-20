@@ -1,6 +1,6 @@
-import 'package:flutter_local_ai/setup/compatibility.dart';
-import 'package:flutter_local_ai/setup/setup_screen.dart';
-import 'package:flutter_local_ai/setup/setup_view_model.dart';
+import 'package:golly/setup/compatibility.dart';
+import 'package:golly/setup/setup_screen.dart';
+import 'package:golly/setup/setup_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/pump_app.dart';

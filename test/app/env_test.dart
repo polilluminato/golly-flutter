@@ -1,4 +1,4 @@
-import 'package:flutter_local_ai/app/env.dart';
+import 'package:golly/app/env.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

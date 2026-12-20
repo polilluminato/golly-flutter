@@ -1,4 +1,4 @@
-import 'package:flutter_local_ai/chat/conversation_title.dart';
+import 'package:golly/chat/conversation_title.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

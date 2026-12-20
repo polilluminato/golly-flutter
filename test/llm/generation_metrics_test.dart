@@ -1,4 +1,4 @@
-import 'package:flutter_local_ai/llm/generation_metrics.dart';
+import 'package:golly/llm/generation_metrics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

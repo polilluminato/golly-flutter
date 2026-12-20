@@ -1,14 +1,14 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
-import 'package:flutter_local_ai/chat/active_generation.dart';
-import 'package:flutter_local_ai/chat/chat_repository.dart';
-import 'package:flutter_local_ai/chat/conversation_view_model.dart';
-import 'package:flutter_local_ai/chat/image_store.dart';
-import 'package:flutter_local_ai/data/database/app_database.dart';
-import 'package:flutter_local_ai/data/providers/database_provider.dart';
-import 'package:flutter_local_ai/chat/new_chat_screen.dart';
-import 'package:flutter_local_ai/llm/llm_view_model.dart';
+import 'package:golly/chat/active_generation.dart';
+import 'package:golly/chat/chat_repository.dart';
+import 'package:golly/chat/conversation_view_model.dart';
+import 'package:golly/chat/image_store.dart';
+import 'package:golly/data/database/app_database.dart';
+import 'package:golly/data/providers/database_provider.dart';
+import 'package:golly/chat/new_chat_screen.dart';
+import 'package:golly/llm/llm_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.flutterlocalai.flutter_local_ai"
+    namespace = "com.albertobonacina.golly"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.flutterlocalai.flutter_local_ai"
+        applicationId = "com.albertobonacina.golly"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 30 // libLiteRtLm.so needs API 30+ Bionic

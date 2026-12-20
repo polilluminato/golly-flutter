@@ -1,8 +1,8 @@
-import 'package:flutter_local_ai/chat/chat_screen.dart';
-import 'package:flutter_local_ai/chat/conversation_view_model.dart';
-import 'package:flutter_local_ai/chat/widgets/leave_generation_guard.dart';
-import 'package:flutter_local_ai/llm/llm_service.dart';
-import 'package:flutter_local_ai/llm/llm_view_model.dart';
+import 'package:golly/chat/chat_screen.dart';
+import 'package:golly/chat/conversation_view_model.dart';
+import 'package:golly/chat/widgets/leave_generation_guard.dart';
+import 'package:golly/llm/llm_service.dart';
+import 'package:golly/llm/llm_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

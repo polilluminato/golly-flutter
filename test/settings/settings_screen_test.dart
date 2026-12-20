@@ -1,7 +1,7 @@
-import 'package:flutter_local_ai/settings/settings_screen.dart';
-import 'package:flutter_local_ai/llm/generation_metrics.dart';
-import 'package:flutter_local_ai/llm/llm_service.dart';
-import 'package:flutter_local_ai/llm/llm_view_model.dart';
+import 'package:golly/settings/settings_screen.dart';
+import 'package:golly/llm/generation_metrics.dart';
+import 'package:golly/llm/llm_service.dart';
+import 'package:golly/llm/llm_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/pump_app.dart';

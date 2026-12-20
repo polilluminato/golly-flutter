@@ -1,6 +1,6 @@
 {
   "@@locale": "it",
-  "appTitle": "Referti AI",
+  "appTitle": "Golly",
   "setupChecking": "Controllo del dispositivo…",
   "setupDownloading": "Download del modello: {percent}%",
   "@setupDownloading": {

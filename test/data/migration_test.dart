@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:flutter_local_ai/data/database/app_database.dart';
+import 'package:golly/data/database/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final RegExp uuidV4 = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');

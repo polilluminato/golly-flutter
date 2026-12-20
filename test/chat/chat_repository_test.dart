@@ -7,6 +7,8 @@ import 'package:flutter_local_ai/chat/image_store.dart';
 import 'package:flutter_local_ai/data/database/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../data/migration_test.dart' show uuidV4;
+
 void main() {
   late Directory dir;
   late AppDatabase db;
@@ -80,5 +82,16 @@ void main() {
     ]);
     expect(history.map((m) => m.isUser), [true, false]);
     expect(history.first.hasImage, isTrue);
+  });
+
+  test('createConversation assigns a v4 uuid exposed by watchConversations and conversation', () async {
+    final id = await repo.createConversation('primo');
+    final uuid = (await repo.watchConversations().first).single.uuid;
+
+    expect(uuid, matches(uuidV4));
+    expect((await repo.conversation(id))!.uuid, uuid);
+
+    final otherId = await repo.createConversation('secondo');
+    expect((await repo.conversation(otherId))!.uuid, isNot(uuid));
   });
 }

@@ -21,6 +21,7 @@ abstract class ConversationState with _$ConversationState {
   const ConversationState._();
   const factory ConversationState({
     required String title,
+    required String uuid,
     required List<ChatMessage> messages,
     @Default('') String streamingText,
     @Default(false) bool isGenerating,
@@ -50,8 +51,12 @@ class ConversationViewModel extends _$ConversationViewModel {
     _repo = ref.read(chatRepositoryProvider);
     _llm = ref.read(llmServiceProvider);
     ref.onDispose(_closeChat);
-    final title = await _repo.conversationTitle(conversationId) ?? '';
-    return ConversationState(title: title, messages: await _repo.loadMessages(conversationId));
+    final summary = await _repo.conversation(conversationId);
+    return ConversationState(
+      title: summary?.title ?? '',
+      uuid: summary?.uuid ?? '',
+      messages: await _repo.loadMessages(conversationId),
+    );
   }
 
   Future<void> send(String text) async {

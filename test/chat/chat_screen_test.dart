@@ -37,7 +37,7 @@ Future<void> pumpChat(WidgetTester tester, {required ConversationState conversat
 }
 
 void main() {
-  const idle = ConversationState(title: 'Prova', messages: []);
+  const idle = ConversationState(title: 'Prova', uuid: 'u', messages: []);
 
   testWidgets('while generating, send is replaced by stop', (tester) async {
     await pumpChat(tester, conversation: idle.copyWith(isGenerating: true, streamingText: 'sto'), llm: ready(isGpu: true));

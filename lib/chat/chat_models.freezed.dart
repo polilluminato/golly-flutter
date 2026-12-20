@@ -297,7 +297,7 @@ as DateTime,
 /// @nodoc
 mixin _$ConversationSummary {
 
- int get id; String get title; DateTime get updatedAt;
+ int get id; String get title; String get uuid; DateTime get updatedAt;
 /// Create a copy of ConversationSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -309,20 +309,20 @@ $ConversationSummaryCopyWith<ConversationSummary> get copyWith => _$Conversation
 @override
 bool operator ==(Object other) {
   final _this = this as ConversationSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationSummary&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.uuid, _this.uuid) || other.uuid == _this.uuid)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ConversationSummary;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.uuid,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as ConversationSummary;
-  return 'ConversationSummary(id: ${_this.id}, title: ${_this.title}, updatedAt: ${_this.updatedAt})';
+  return 'ConversationSummary(id: ${_this.id}, title: ${_this.title}, uuid: ${_this.uuid}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -333,7 +333,7 @@ abstract mixin class $ConversationSummaryCopyWith<$Res>  {
   factory $ConversationSummaryCopyWith(ConversationSummary value, $Res Function(ConversationSummary) _then) = _$ConversationSummaryCopyWithImpl;
 @useResult
 $Res call({
- int id, String title, DateTime updatedAt
+ int id, String title, String uuid, DateTime updatedAt
 });
 
 
@@ -350,10 +350,11 @@ class _$ConversationSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ConversationSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? uuid = null,Object? updatedAt = null,}) {
   return _then(ConversationSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -440,10 +441,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String title,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String title,  String uuid,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationSummary() when $default != null:
-return $default(_that.id,_that.title,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.uuid,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -461,10 +462,10 @@ return $default(_that.id,_that.title,_that.updatedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String title,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String title,  String uuid,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationSummary():
-return $default(_that.id,_that.title,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.uuid,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -481,10 +482,10 @@ return $default(_that.id,_that.title,_that.updatedAt);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String title,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String title,  String uuid,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationSummary() when $default != null:
-return $default(_that.id,_that.title,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.uuid,_that.updatedAt);case _:
   return null;
 
 }
@@ -496,11 +497,12 @@ return $default(_that.id,_that.title,_that.updatedAt);case _:
 
 
 class _ConversationSummary implements ConversationSummary {
-  const _ConversationSummary({required this.id, required this.title, required this.updatedAt});
+  const _ConversationSummary({required this.id, required this.title, required this.uuid, required this.updatedAt});
   
 
 @override final  int id;
 @override final  String title;
+@override final  String uuid;
 @override final  DateTime updatedAt;
 
 /// Create a copy of ConversationSummary
@@ -513,18 +515,18 @@ _$ConversationSummaryCopyWith<_ConversationSummary> get copyWith => __$Conversat
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationSummary&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,updatedAt);
+    return Object.hash(runtimeType,id,title,uuid,updatedAt);
 }
 
 @override
 String toString() {
-    return 'ConversationSummary(id: $id, title: $title, updatedAt: $updatedAt)';
+    return 'ConversationSummary(id: $id, title: $title, uuid: $uuid, updatedAt: $updatedAt)';
 }
 
 
@@ -535,7 +537,7 @@ abstract mixin class _$ConversationSummaryCopyWith<$Res> implements $Conversatio
   factory _$ConversationSummaryCopyWith(_ConversationSummary value, $Res Function(_ConversationSummary) _then) = __$ConversationSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String title, DateTime updatedAt
+ int id, String title, String uuid, DateTime updatedAt
 });
 
 
@@ -552,10 +554,11 @@ class __$ConversationSummaryCopyWithImpl<$Res>
 
 /// Create a copy of ConversationSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? uuid = null,Object? updatedAt = null,}) {
   return _then(_ConversationSummary(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));

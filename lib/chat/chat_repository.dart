@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_edge_ai/flutter_edge_ai.dart' show Message;
+import 'package:uuid/uuid.dart';
 
 import '../data/database/app_database.dart';
 import 'chat_models.dart';
@@ -15,19 +16,24 @@ class ChatRepository {
   Stream<List<ConversationSummary>> watchConversations() {
     final query = _db.select(_db.conversations)..orderBy([(c) => OrderingTerm.desc(c.updatedAt)]);
     return query.watch().map(
-      (rows) => [for (final r in rows) ConversationSummary(id: r.id, title: r.title, updatedAt: r.updatedAt)],
+      (rows) => [for (final r in rows) _toSummary(r)],
     );
   }
 
   Future<int> createConversation(String title) {
     final now = DateTime.now();
     return _db.into(_db.conversations).insert(
-      ConversationsCompanion.insert(title: title, createdAt: now, updatedAt: now),
+      ConversationsCompanion.insert(title: title, uuid: const Uuid().v4(), createdAt: now, updatedAt: now),
     );
   }
 
-  Future<String?> conversationTitle(int id) async =>
-      (await (_db.select(_db.conversations)..where((c) => c.id.equals(id))).getSingleOrNull())?.title;
+  Future<ConversationSummary?> conversation(int id) async {
+    final row = await (_db.select(_db.conversations)..where((c) => c.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _toSummary(row);
+  }
+
+  ConversationSummary _toSummary(Conversation r) =>
+      ConversationSummary(id: r.id, title: r.title, uuid: r.uuid, updatedAt: r.updatedAt);
 
   Future<void> renameConversation(int id, String title) =>
       (_db.update(_db.conversations)..where((c) => c.id.equals(id))).write(ConversationsCompanion(title: Value(title)));

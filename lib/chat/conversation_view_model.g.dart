@@ -51,7 +51,7 @@ final class ConversationViewModelProvider
 }
 
 String _$conversationViewModelHash() =>
-    r'983ced666055135b33b0cf33182fb0fc4d2db87e';
+    r'86b6f7a811f246f18a9a117e889b3cad24bd68b2';
 
 final class ConversationViewModelFamily extends $Family
     with

@@ -17,6 +17,10 @@ abstract class ChatMessage with _$ChatMessage {
 
 @freezed
 abstract class ConversationSummary with _$ConversationSummary {
-  const factory ConversationSummary({required int id, required String title, required DateTime updatedAt}) =
-      _ConversationSummary;
+  const factory ConversationSummary({
+    required int id,
+    required String title,
+    required String uuid,
+    required DateTime updatedAt,
+  }) = _ConversationSummary;
 }

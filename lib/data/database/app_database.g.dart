@@ -31,6 +31,15 @@ class $ConversationsTable extends Conversations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _uuidMeta = const VerificationMeta('uuid');
+  @override
+  late final GeneratedColumn<String> uuid = GeneratedColumn<String>(
+    'uuid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -54,7 +63,7 @@ class $ConversationsTable extends Conversations
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, title, createdAt, updatedAt];
+  List<GeneratedColumn> get $columns => [id, title, uuid, createdAt, updatedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -77,6 +86,14 @@ class $ConversationsTable extends Conversations
       );
     } else if (isInserting) {
       context.missing(_titleMeta);
+    }
+    if (data.containsKey('uuid')) {
+      context.handle(
+        _uuidMeta,
+        uuid.isAcceptableOrUnknown(data['uuid']!, _uuidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uuidMeta);
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -111,6 +128,10 @@ class $ConversationsTable extends Conversations
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      uuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uuid'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -131,11 +152,13 @@ class $ConversationsTable extends Conversations
 class Conversation extends DataClass implements Insertable<Conversation> {
   final int id;
   final String title;
+  final String uuid;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Conversation({
     required this.id,
     required this.title,
+    required this.uuid,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -144,6 +167,7 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['title'] = Variable<String>(title);
+    map['uuid'] = Variable<String>(uuid);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -153,6 +177,7 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     return ConversationsCompanion(
       id: Value(id),
       title: Value(title),
+      uuid: Value(uuid),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -166,6 +191,7 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     return Conversation(
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
+      uuid: serializer.fromJson<String>(json['uuid']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -176,6 +202,7 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'title': serializer.toJson<String>(title),
+      'uuid': serializer.toJson<String>(uuid),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -184,11 +211,13 @@ class Conversation extends DataClass implements Insertable<Conversation> {
   Conversation copyWith({
     int? id,
     String? title,
+    String? uuid,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Conversation(
     id: id ?? this.id,
     title: title ?? this.title,
+    uuid: uuid ?? this.uuid,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -196,6 +225,7 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     return Conversation(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
+      uuid: data.uuid.present ? data.uuid.value : this.uuid,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -206,6 +236,7 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     return (StringBuffer('Conversation(')
           ..write('id: $id, ')
           ..write('title: $title, ')
+          ..write('uuid: $uuid, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -213,13 +244,14 @@ class Conversation extends DataClass implements Insertable<Conversation> {
   }
 
   @override
-  int get hashCode => Object.hash(id, title, createdAt, updatedAt);
+  int get hashCode => Object.hash(id, title, uuid, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Conversation &&
           other.id == this.id &&
           other.title == this.title &&
+          other.uuid == this.uuid &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -227,31 +259,37 @@ class Conversation extends DataClass implements Insertable<Conversation> {
 class ConversationsCompanion extends UpdateCompanion<Conversation> {
   final Value<int> id;
   final Value<String> title;
+  final Value<String> uuid;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const ConversationsCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
+    this.uuid = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   ConversationsCompanion.insert({
     this.id = const Value.absent(),
     required String title,
+    required String uuid,
     required DateTime createdAt,
     required DateTime updatedAt,
   }) : title = Value(title),
+       uuid = Value(uuid),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<Conversation> custom({
     Expression<int>? id,
     Expression<String>? title,
+    Expression<String>? uuid,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (title != null) 'title': title,
+      if (uuid != null) 'uuid': uuid,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -260,12 +298,14 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
   ConversationsCompanion copyWith({
     Value<int>? id,
     Value<String>? title,
+    Value<String>? uuid,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
     return ConversationsCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
+      uuid: uuid ?? this.uuid,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -279,6 +319,9 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
+    }
+    if (uuid.present) {
+      map['uuid'] = Variable<String>(uuid.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -294,6 +337,7 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     return (StringBuffer('ConversationsCompanion(')
           ..write('id: $id, ')
           ..write('title: $title, ')
+          ..write('uuid: $uuid, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -1001,6 +1045,7 @@ typedef $$ConversationsTableCreateCompanionBuilder =
     ConversationsCompanion Function({
       Value<int> id,
       required String title,
+      required String uuid,
       required DateTime createdAt,
       required DateTime updatedAt,
     });
@@ -1008,6 +1053,7 @@ typedef $$ConversationsTableUpdateCompanionBuilder =
     ConversationsCompanion Function({
       Value<int> id,
       Value<String> title,
+      Value<String> uuid,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -1055,6 +1101,11 @@ class $$ConversationsTableFilterComposer
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get uuid => $composableBuilder(
+    column: $table.uuid,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1113,6 +1164,11 @@ class $$ConversationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get uuid => $composableBuilder(
+    column: $table.uuid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1138,6 +1194,9 @@ class $$ConversationsTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get uuid =>
+      $composableBuilder(column: $table.uuid, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -1201,11 +1260,13 @@ class $$ConversationsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
+                Value<String> uuid = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => ConversationsCompanion(
                 id: id,
                 title: title,
+                uuid: uuid,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -1213,11 +1274,13 @@ class $$ConversationsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String title,
+                required String uuid,
                 required DateTime createdAt,
                 required DateTime updatedAt,
               }) => ConversationsCompanion.insert(
                 id: id,
                 title: title,
+                uuid: uuid,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),

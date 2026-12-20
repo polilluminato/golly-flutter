@@ -82,9 +82,9 @@ Al primo avvio l'app controlla RAM e spazio libero, scarica il modello e ne veri
 ## Build di rilascio
 
 ```bash
-flutter build linux   --dart-define-from-file=config/e4b.json
-flutter build windows --dart-define-from-file=config/e4b.json
-flutter build apk     --dart-define-from-file=config/e4b.json
+flutter build linux   --dart-define-from-file=config/e2b.json
+flutter build windows --dart-define-from-file=config/e2b.json
+flutter build apk     --dart-define-from-file=config/e2b.json
 ```
 
 ## Test

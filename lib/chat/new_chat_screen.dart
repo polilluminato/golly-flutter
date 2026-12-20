@@ -77,7 +77,8 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: Column(mainAxisSize: MainAxisSize.min, spacing: 24, children: [
-              const CircleAvatar(radius: 40, child: Icon(Icons.smart_toy_outlined, size: 40)),
+              // Decorative: the greeting below says the same to a screen reader.
+              Image.asset('assets/mascotte/golly.png', height: 160, excludeFromSemantics: true),
               Text(l10n.newChatGreeting, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
               Card(
                 child: Padding(

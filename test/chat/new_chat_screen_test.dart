@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('shows mascot and greeting', (tester) async {
     await pumpNewChat(tester, llm: ready(isGpu: true));
-    expect(find.byIcon(Icons.smart_toy_outlined), findsOneWidget);
+    expect(find.image(const AssetImage('assets/mascotte/golly.png')), findsOneWidget);
     expect(find.text('Di cosa vuoi parlare?'), findsOneWidget);
   });
 

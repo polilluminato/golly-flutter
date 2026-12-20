@@ -108,15 +108,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get stop => 'Interrompi';
 
   @override
-  String get attachImage => 'Allega immagine';
-
-  @override
-  String get takePhoto => 'Scatta una foto';
-
-  @override
-  String get removeImage => 'Rimuovi immagine';
-
-  @override
   String get generationFailed => 'La risposta si è interrotta per un errore.';
 
   @override
@@ -150,4 +141,17 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get setupFailedUnexpected =>
       'Qualcosa è andato storto durante la preparazione.';
+
+  @override
+  String get leaveGenerationTitle => 'Vuoi uscire dalla chat?';
+
+  @override
+  String get leaveGenerationBody =>
+      'Il bot sta ancora scrivendo. Se esci adesso la risposta si fermerà qui e terremo solo la parte già scritta.';
+
+  @override
+  String get leaveGenerationStay => 'Resta';
+
+  @override
+  String get leaveGenerationLeave => 'Esci comunque';
 }

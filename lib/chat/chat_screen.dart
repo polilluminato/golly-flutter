@@ -8,13 +8,18 @@ import '../routing/app_router.dart';
 import 'chat_models.dart';
 import 'conversation_view_model.dart';
 import 'widgets/composer.dart';
+import 'widgets/conversation_avatar.dart';
 import 'widgets/confirm_delete.dart';
 import 'widgets/cpu_banner.dart';
+import 'widgets/leave_generation_guard.dart';
 import 'widgets/message_bubble.dart';
 
 class ChatScreen extends ConsumerWidget {
-  const ChatScreen({super.key, required this.conversationId});
+  const ChatScreen({super.key, required this.conversationId, this.isEmbedded = false});
   final int conversationId;
+
+  /// True in the desktop split view: no back button and nothing to guard.
+  final bool isEmbedded;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     if (!await confirmDelete(context)) return;
@@ -26,15 +31,24 @@ class ChatScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final conversation = ref.watch(conversationViewModelProvider(conversationId)).value;
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
-        title: Text(conversation?.title ?? ''),
+        automaticallyImplyLeading: !isEmbedded,
+        title: Row(spacing: 12, children: [
+          if (conversation != null) ConversationAvatar(uuid: conversation.uuid, size: 32),
+          Expanded(child: Text(conversation?.title ?? '', overflow: TextOverflow.ellipsis)),
+        ]),
         actions: [
-          IconButton(tooltip: l10n.diagnostics, icon: const Icon(Icons.insights), onPressed: () => context.push(Routes.diagnostics)),
           IconButton(tooltip: l10n.delete, icon: const Icon(Icons.delete_outline), onPressed: () => _delete(context, ref)),
         ],
       ),
       body: _ChatBody(conversationId: conversationId, conversation: conversation),
+    );
+    if (isEmbedded) return scaffold;
+    return LeaveGenerationGuard(
+      isGenerating: conversation?.isGenerating ?? false,
+      onConfirmedLeave: ref.read(conversationViewModelProvider(conversationId).notifier).stop,
+      child: scaffold,
     );
   }
 }

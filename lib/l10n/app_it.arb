@@ -69,9 +69,6 @@
   "messageHint": "Scrivi un messaggio…",
   "send": "Invia",
   "stop": "Interrompi",
-  "attachImage": "Allega immagine",
-  "takePhoto": "Scatta una foto",
-  "removeImage": "Rimuovi immagine",
   "generationFailed": "La risposta si è interrotta per un errore.",
   "diagnostics": "Diagnostica",
   "diagModel": "Modello",
@@ -95,5 +92,9 @@
       }
     }
   },
-  "setupFailedUnexpected": "Qualcosa è andato storto durante la preparazione."
+  "setupFailedUnexpected": "Qualcosa è andato storto durante la preparazione.",
+  "leaveGenerationTitle": "Vuoi uscire dalla chat?",
+  "leaveGenerationBody": "Il bot sta ancora scrivendo. Se esci adesso la risposta si fermerà qui e terremo solo la parte già scritta.",
+  "leaveGenerationStay": "Resta",
+  "leaveGenerationLeave": "Esci comunque"
 }

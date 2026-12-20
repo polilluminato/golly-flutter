@@ -262,24 +262,6 @@ abstract class AppLocalizations {
   /// **'Interrompi'**
   String get stop;
 
-  /// No description provided for @attachImage.
-  ///
-  /// In it, this message translates to:
-  /// **'Allega immagine'**
-  String get attachImage;
-
-  /// No description provided for @takePhoto.
-  ///
-  /// In it, this message translates to:
-  /// **'Scatta una foto'**
-  String get takePhoto;
-
-  /// No description provided for @removeImage.
-  ///
-  /// In it, this message translates to:
-  /// **'Rimuovi immagine'**
-  String get removeImage;
-
   /// No description provided for @generationFailed.
   ///
   /// In it, this message translates to:
@@ -339,6 +321,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Qualcosa è andato storto durante la preparazione.'**
   String get setupFailedUnexpected;
+
+  /// No description provided for @leaveGenerationTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi uscire dalla chat?'**
+  String get leaveGenerationTitle;
+
+  /// No description provided for @leaveGenerationBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il bot sta ancora scrivendo. Se esci adesso la risposta si fermerà qui e terremo solo la parte già scritta.'**
+  String get leaveGenerationBody;
+
+  /// No description provided for @leaveGenerationStay.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta'**
+  String get leaveGenerationStay;
+
+  /// No description provided for @leaveGenerationLeave.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci comunque'**
+  String get leaveGenerationLeave;
 }
 
 class _AppLocalizationsDelegate

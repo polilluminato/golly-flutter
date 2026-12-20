@@ -1,5 +1,6 @@
 import 'package:flutter_local_ai/chat/chat_screen.dart';
 import 'package:flutter_local_ai/chat/conversation_view_model.dart';
+import 'package:flutter_local_ai/chat/widgets/leave_generation_guard.dart';
 import 'package:flutter_local_ai/llm/llm_service.dart';
 import 'package:flutter_local_ai/llm/llm_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,10 +25,15 @@ class FixedLlm extends LlmViewModel {
 LlmState ready({required bool isGpu}) =>
     LlmState.ready(LoadedModelInfo(modelFileName: 'm.litertlm', isGpu: isGpu), null);
 
-Future<void> pumpChat(WidgetTester tester, {required ConversationState conversation, required LlmState llm}) async {
+Future<void> pumpChat(
+  WidgetTester tester, {
+  required ConversationState conversation,
+  required LlmState llm,
+  bool isEmbedded = false,
+}) async {
   await pumpApp(
     tester,
-    const ChatScreen(conversationId: 1),
+    ChatScreen(conversationId: 1, isEmbedded: isEmbedded),
     overrides: [
       conversationViewModelProvider.overrideWith2((_) => FixedConversation(conversation)),
       llmViewModelProvider.overrideWith(() => FixedLlm(llm)),
@@ -60,5 +66,10 @@ void main() {
   testWidgets('model load failure offers retry', (tester) async {
     await pumpChat(tester, conversation: idle, llm: const LlmState.failed('oom'));
     expect(find.widgetWithText(FilledButton, 'Riprova'), findsOneWidget);
+  });
+
+  testWidgets('embedded chat (wide) still guards leaving while generating', (tester) async {
+    await pumpChat(tester, conversation: idle.copyWith(isGenerating: true), llm: ready(isGpu: true), isEmbedded: true);
+    expect(tester.widget<LeaveGenerationGuard>(find.byType(LeaveGenerationGuard)).isGenerating, isTrue);
   });
 }

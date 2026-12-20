@@ -1,5 +1,6 @@
 import 'package:flutter_local_ai/app/app_shell.dart';
 import 'package:flutter_local_ai/app/localization.dart';
+import 'package:flutter_local_ai/chat/active_generation.dart';
 import 'package:flutter_local_ai/chat/chat_screen.dart';
 import 'package:flutter_local_ai/chat/conversation_view_model.dart';
 import 'package:flutter_local_ai/chat/conversations_screen.dart';
@@ -10,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../chat/chat_screen_test.dart' show FixedConversation, FixedLlm;
+import '../chat/new_chat_screen_test.dart' show FixedActive;
 
 GoRouter testRouter() => GoRouter(
   initialLocation: '/new',
@@ -36,7 +38,7 @@ GoRouter testRouter() => GoRouter(
   ],
 );
 
-Future<GoRouter> pumpShell(WidgetTester tester, double width) async {
+Future<GoRouter> pumpShell(WidgetTester tester, double width, {int? active}) async {
   tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -44,6 +46,7 @@ Future<GoRouter> pumpShell(WidgetTester tester, double width) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
       llmViewModelProvider.overrideWith(() => FixedLlm(const LlmState.loading())),
+      activeGenerationProvider.overrideWith(() => FixedActive(active)),
       conversationsProvider.overrideWith((_) => Stream.value(const [])),
       conversationViewModelProvider.overrideWith2(
         (_) => FixedConversation(const ConversationState(title: 'Uno', uuid: 'u1', messages: [])),
@@ -102,6 +105,24 @@ void main() {
     expect(find.byType(ConversationsScreen), findsNothing);
     tester.view.physicalSize = const Size(1000, 800);
     await tester.pump();
+    expect(tester.widget<ConversationsScreen>(find.byType(ConversationsScreen)).selectedId, 1);
+  });
+
+  testWidgets('re-tapping Conversazioni during generation keeps the open chat', (tester) async {
+    final router = await pumpShell(tester, 1000, active: 1);
+    router.go('/conversations/1');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Conversazioni')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(router.state.uri.path, '/conversations/1');
+    expect(tester.widget<ConversationsScreen>(find.byType(ConversationsScreen)).selectedId, 1);
+  });
+
+  testWidgets('split view follows the 600dp window width even with the rail', (tester) async {
+    final router = await pumpShell(tester, 650);
+    expect(find.byType(NavigationRail), findsOneWidget);
+    router.go('/conversations/1');
+    await tester.pump(const Duration(seconds: 1));
     expect(tester.widget<ConversationsScreen>(find.byType(ConversationsScreen)).selectedId, 1);
   });
 }

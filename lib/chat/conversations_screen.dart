@@ -4,13 +4,14 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../app/app_shell.dart' show wideLayoutBreakpoint;
+import '../app/app_shell.dart' show isWideLayout;
 import '../data/providers/database_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../routing/app_router.dart';
 import 'active_generation.dart';
 import 'chat_models.dart';
 import 'chat_screen.dart';
+import 'conversation_view_model.dart';
 import 'widgets/confirm_delete.dart';
 import 'widgets/conversation_avatar.dart';
 
@@ -21,7 +22,7 @@ Stream<List<ConversationSummary>> conversations(Ref ref) => ref.watch(chatReposi
 
 const double _listWidth = 360;
 
-/// The conversation list; from [wideLayoutBreakpoint] up, also the selected chat beside it.
+/// The conversation list; on wide windows ([isWideLayout]), also the selected chat beside it.
 class ConversationsScreen extends StatelessWidget {
   const ConversationsScreen({super.key, this.selectedId});
   final int? selectedId;
@@ -30,19 +31,17 @@ class ConversationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final selectedId = this.selectedId;
-    return LayoutBuilder(builder: (context, constraints) {
-      final list = _ConversationList(selectedId: selectedId);
-      if (constraints.maxWidth < wideLayoutBreakpoint) return list;
-      return Row(children: [
-        SizedBox(width: _listWidth, child: list),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: selectedId == null
-              ? Scaffold(body: Center(child: Text(l10n.selectConversation)))
-              : ChatScreen(key: ValueKey(selectedId), conversationId: selectedId, isEmbedded: true),
-        ),
-      ]);
-    });
+    final list = _ConversationList(selectedId: selectedId);
+    if (!isWideLayout(context)) return list;
+    return Row(children: [
+      SizedBox(width: _listWidth, child: list),
+      const VerticalDivider(width: 1),
+      Expanded(
+        child: selectedId == null
+            ? Scaffold(body: Center(child: Text(l10n.selectConversation)))
+            : ChatScreen(key: ValueKey(selectedId), conversationId: selectedId, isEmbedded: true),
+      ),
+    ]);
   }
 }
 
@@ -82,11 +81,20 @@ class _ConversationTile extends ConsumerWidget {
   final bool canOpen;
 
   Future<void> _onAction(BuildContext context, WidgetRef ref, _Action action) async {
-    final repo = ref.read(chatRepositoryProvider);
-    if (action == _Action.delete && await confirmDelete(context)) await repo.deleteConversation(conversation.id);
-    if (action != _Action.rename || !context.mounted) return;
+    if (action == _Action.delete) {
+      if (await confirmDelete(context) && context.mounted) await _delete(context, ref);
+      return;
+    }
     final title = await _askTitle(context, conversation.title);
-    if (title != null && title.trim().isNotEmpty) await repo.renameConversation(conversation.id, title.trim());
+    if (title == null || title.trim().isEmpty) return;
+    await ref.read(chatRepositoryProvider).renameConversation(conversation.id, title.trim());
+  }
+
+  /// The chat open beside the list is deleted through its view model, which stops its reply, then the pane closes.
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    if (!isSelected) return ref.read(chatRepositoryProvider).deleteConversation(conversation.id);
+    await ref.read(conversationViewModelProvider(conversation.id).notifier).deleteConversation();
+    if (context.mounted) context.go(Routes.conversations);
   }
 
   @override

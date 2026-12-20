@@ -39,7 +39,7 @@ final GoRouter appRouter = GoRouter(
 /// No slide-in on wide screens: the split view only changes its detail pane.
 Page<void> _conversationPage(BuildContext context, GoRouterState state) {
   final child = ConversationRoute(conversationId: int.parse(state.pathParameters['id']!));
-  return MediaQuery.sizeOf(context).width >= wideLayoutBreakpoint
+  return isWideLayout(context)
       ? NoTransitionPage<void>(key: state.pageKey, child: child)
       : MaterialPage<void>(key: state.pageKey, child: child);
 }

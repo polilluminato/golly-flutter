@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_local_ai/data/database/app_database.dart';
@@ -30,5 +32,26 @@ void main() {
       expect(r.uuid, matches(uuidV4));
     }
     expect(rows[0].uuid, isNot(rows[1].uuid));
+  });
+
+  test('a failed upgrade leaves the v1 schema, so the next launch can retry', () async {
+    final file = File('${Directory.systemTemp.createTempSync('mig').path}/app.sqlite');
+    final first = AppDatabase(NativeDatabase(file, setup: (raw) {
+      raw.execute(
+        'CREATE TABLE conversations (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, '
+        'created_at TEXT NOT NULL, updated_at TEXT NOT NULL)',
+      );
+      raw.execute("INSERT INTO conversations (title, created_at, updated_at) VALUES ('A', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')");
+      // Simulates a crash halfway: the uuid backfill fails after the column was added.
+      raw.execute("CREATE TRIGGER fail_backfill BEFORE UPDATE ON conversations BEGIN SELECT RAISE(ABORT, 'crash'); END");
+      raw.execute('PRAGMA user_version = 1');
+    }));
+    await expectLater(first.select(first.conversations).get(), throwsA(anything));
+    await first.close();
+
+    final second = AppDatabase(NativeDatabase(file, setup: (raw) => raw.execute('DROP TRIGGER IF EXISTS fail_backfill')));
+    addTearDown(second.close);
+    final rows = await second.select(second.conversations).get();
+    expect(rows.single.uuid, matches(uuidV4));
   });
 }

@@ -18,7 +18,7 @@ class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key, required this.conversationId, this.isEmbedded = false});
   final int conversationId;
 
-  /// True in the desktop split view: no back button and nothing to guard.
+  /// True in the desktop split view: no back button (system back is still guarded).
   final bool isEmbedded;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
@@ -44,7 +44,6 @@ class ChatScreen extends ConsumerWidget {
       ),
       body: _ChatBody(conversationId: conversationId, conversation: conversation),
     );
-    if (isEmbedded) return scaffold;
     return LeaveGenerationGuard(
       isGenerating: conversation?.isGenerating ?? false,
       onConfirmedLeave: ref.read(conversationViewModelProvider(conversationId).notifier).stop,

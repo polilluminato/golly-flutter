@@ -7,41 +7,66 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../data/providers/database_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../routing/app_router.dart';
+import 'active_generation.dart';
 import 'chat_models.dart';
+import 'chat_screen.dart';
 import 'widgets/confirm_delete.dart';
+import 'widgets/conversation_avatar.dart';
 
 part 'conversations_screen.g.dart';
 
 @riverpod
 Stream<List<ConversationSummary>> conversations(Ref ref) => ref.watch(chatRepositoryProvider).watchConversations();
 
-class ConversationsScreen extends ConsumerWidget {
-  const ConversationsScreen({super.key});
+const double _wideBreakpoint = 600;
+const double _listWidth = 360;
 
-  Future<void> _create(BuildContext context, WidgetRef ref) async {
-    final id = await ref.read(chatRepositoryProvider).createConversation(AppLocalizations.of(context).newConversationTitle);
-    if (context.mounted) await context.push(Routes.conversation(id));
+/// The conversation list; from [_wideBreakpoint] up, also the selected chat beside it.
+class ConversationsScreen extends StatelessWidget {
+  const ConversationsScreen({super.key, this.selectedId});
+  final int? selectedId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final selectedId = this.selectedId;
+    return LayoutBuilder(builder: (context, constraints) {
+      final list = _ConversationList(selectedId: selectedId);
+      if (constraints.maxWidth < _wideBreakpoint) return list;
+      return Row(children: [
+        SizedBox(width: _listWidth, child: list),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: selectedId == null
+              ? Scaffold(body: Center(child: Text(l10n.selectConversation)))
+              : ChatScreen(key: ValueKey(selectedId), conversationId: selectedId, isEmbedded: true),
+        ),
+      ]);
+    });
   }
+}
+
+class _ConversationList extends ConsumerWidget {
+  const _ConversationList({required this.selectedId});
+  final int? selectedId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final items = ref.watch(conversationsProvider).value ?? const [];
+    final activeId = ref.watch(activeGenerationProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.conversationsTitle),
-        actions: [
-          IconButton(tooltip: l10n.diagnostics, icon: const Icon(Icons.insights), onPressed: () => context.push(Routes.diagnostics)),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _create(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.newConversation),
-      ),
+      appBar: AppBar(title: Text(l10n.conversationsTitle)),
       body: items.isEmpty
           ? Center(child: Text(l10n.noConversations))
-          : ListView(children: [for (final c in items) _ConversationTile(conversation: c)]),
+          : ListView(children: [
+              for (final c in items)
+                _ConversationTile(
+                  conversation: c,
+                  isSelected: c.id == selectedId,
+                  canOpen: activeId == null || activeId == c.id,
+                ),
+            ]),
     );
   }
 }
@@ -49,8 +74,12 @@ class ConversationsScreen extends ConsumerWidget {
 enum _Action { rename, delete }
 
 class _ConversationTile extends ConsumerWidget {
-  const _ConversationTile({required this.conversation});
+  const _ConversationTile({required this.conversation, required this.isSelected, required this.canOpen});
   final ConversationSummary conversation;
+  final bool isSelected;
+
+  /// False while another conversation is generating: switching chat would cut its reply.
+  final bool canOpen;
 
   Future<void> _onAction(BuildContext context, WidgetRef ref, _Action action) async {
     final repo = ref.read(chatRepositoryProvider);
@@ -64,9 +93,11 @@ class _ConversationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return ListTile(
+      leading: ConversationAvatar(uuid: conversation.uuid, size: 40),
+      selected: isSelected,
       title: Text(conversation.title),
       subtitle: Text(DateFormat.yMd('it').add_Hm().format(conversation.updatedAt)),
-      onTap: () => context.push(Routes.conversation(conversation.id)),
+      onTap: canOpen ? () => context.go(Routes.conversation(conversation.id)) : null,
       trailing: PopupMenuButton<_Action>(
         onSelected: (action) => _onAction(context, ref, action),
         itemBuilder: (_) => [

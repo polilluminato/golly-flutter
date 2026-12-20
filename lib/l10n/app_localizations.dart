@@ -166,22 +166,10 @@ abstract class AppLocalizations {
   /// **'Conversazioni'**
   String get conversationsTitle;
 
-  /// No description provided for @newConversation.
-  ///
-  /// In it, this message translates to:
-  /// **'Nuova'**
-  String get newConversation;
-
-  /// No description provided for @newConversationTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Nuova conversazione'**
-  String get newConversationTitle;
-
   /// No description provided for @noConversations.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna conversazione. Creane una nuova.'**
+  /// **'Nessuna conversazione. Iniziane una da Nuova chat.'**
   String get noConversations;
 
   /// No description provided for @rename.
@@ -351,6 +339,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Di cosa vuoi parlare?'**
   String get newChatGreeting;
+
+  /// No description provided for @selectConversation.
+  ///
+  /// In it, this message translates to:
+  /// **'Seleziona una conversazione'**
+  String get selectConversation;
 }
 
 class _AppLocalizationsDelegate

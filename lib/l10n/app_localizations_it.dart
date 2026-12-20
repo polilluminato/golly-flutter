@@ -57,13 +57,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get conversationsTitle => 'Conversazioni';
 
   @override
-  String get newConversation => 'Nuova';
-
-  @override
-  String get newConversationTitle => 'Nuova conversazione';
-
-  @override
-  String get noConversations => 'Nessuna conversazione. Creane una nuova.';
+  String get noConversations =>
+      'Nessuna conversazione. Iniziane una da Nuova chat.';
 
   @override
   String get rename => 'Rinomina';
@@ -157,4 +152,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get newChatGreeting => 'Di cosa vuoi parlare?';
+
+  @override
+  String get selectConversation => 'Seleziona una conversazione';
 }

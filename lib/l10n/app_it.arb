@@ -46,9 +46,7 @@
   "setupFailedHash": "Il file scaricato è danneggiato ed è stato eliminato.",
   "retry": "Riprova",
   "conversationsTitle": "Conversazioni",
-  "newConversation": "Nuova",
-  "newConversationTitle": "Nuova conversazione",
-  "noConversations": "Nessuna conversazione. Creane una nuova.",
+  "noConversations": "Nessuna conversazione. Iniziane una da Nuova chat.",
   "rename": "Rinomina",
   "delete": "Elimina",
   "cancel": "Annulla",
@@ -97,5 +95,6 @@
   "leaveGenerationBody": "Il bot sta ancora scrivendo. Se esci adesso la risposta si fermerà qui e terremo solo la parte già scritta.",
   "leaveGenerationStay": "Resta",
   "leaveGenerationLeave": "Esci comunque",
-  "newChatGreeting": "Di cosa vuoi parlare?"
+  "newChatGreeting": "Di cosa vuoi parlare?",
+  "selectConversation": "Seleziona una conversazione"
 }

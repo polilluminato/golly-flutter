@@ -1,13 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../routing/app_router.dart';
 import 'compatibility.dart';
 import 'setup_view_model.dart';
+import 'widgets/device_step.dart';
+import 'widgets/install_step.dart';
+import 'widgets/welcome_step.dart';
 
+/// The onboarding: shows the step of the current setup state, then opens the chat.
 class SetupScreen extends ConsumerWidget {
   const SetupScreen({super.key});
 
@@ -17,96 +22,60 @@ class SetupScreen extends ConsumerWidget {
       if (next is SetupReady) context.go(Routes.newChat);
     });
     final state = ref.watch(setupViewModelProvider);
-    return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Padding(padding: const EdgeInsets.all(24), child: _SetupBody(state: state)),
-        ),
-      ),
+    final isDeviceStep = switch (state) {
+      SetupCheckingDevice() || SetupDeviceChecked() || SetupFailed(reason: SetupFailure.deviceCheck) => true,
+      _ => false,
+    };
+    return PopScope(
+      canPop: !isDeviceStep,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) ref.read(setupViewModelProvider.notifier).goBackToWelcome();
+      },
+      child: _buildStep(context, ref, state),
     );
   }
-}
 
-class _SetupBody extends ConsumerWidget {
-  const _SetupBody({required this.state});
-  final SetupState state;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget _buildStep(BuildContext context, WidgetRef ref, SetupState state) {
     final l10n = AppLocalizations.of(context);
+    final viewModel = ref.read(setupViewModelProvider.notifier);
     return switch (state) {
-      SetupChecking() || SetupReady() => _Progress(label: l10n.setupChecking),
-      SetupDownloading(:final percent) => _Progress(label: l10n.setupDownloading(percent), value: percent / 100),
-      SetupVerifying(:final fraction) =>
-        _Progress(label: l10n.setupVerifying((fraction * 100).round()), value: fraction),
-      SetupIncompatible(:final issues) => _Incompatible(issues: issues),
-      SetupFailed(:final reason) => _Failed(reason: reason),
+      SetupStarting() || SetupReady() => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      SetupWelcome(:final isConsentGiven) =>
+        WelcomeStep(isConsentGiven: isConsentGiven, onAccepted: viewModel.acceptConsent),
+      SetupCheckingDevice() => _deviceStep(viewModel),
+      SetupDeviceChecked(:final report) => _deviceStep(viewModel, report: report),
+      SetupDownloading(:final percent) => _installStep(viewModel, download: percent / 100),
+      // Only SetupInstalled reaches 1: at the end of the hash the model still has to be activated.
+      SetupVerifying(:final fraction) => _installStep(viewModel, download: 1, verify: math.min(fraction, 0.99)),
+      SetupInstalled() => _installStep(viewModel, download: 1, verify: 1),
+      SetupFailed(:final reason) => switch (reason) {
+        SetupFailure.deviceCheck => _deviceStep(viewModel, hasError: true),
+        SetupFailure.download => _installStep(viewModel, download: 0, downloadError: l10n.setupFailedDownload),
+        SetupFailure.hashMismatch => _installStep(viewModel, download: 0, verifyError: l10n.setupFailedHash),
+        SetupFailure.unexpected => _installStep(viewModel, download: 1, verifyError: l10n.setupFailedUnexpected),
+      },
     };
   }
-}
 
-class _Progress extends StatelessWidget {
-  const _Progress({required this.label, this.value});
-  final String label;
-  final double? value;
+  Widget _deviceStep(SetupViewModel viewModel, {DeviceReport? report, bool hasError = false}) => DeviceStep(
+    report: report,
+    hasError: hasError,
+    onDownload: viewModel.startDownload,
+    onRecheck: hasError ? viewModel.retry : viewModel.recheckDevice,
+  );
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [LinearProgressIndicator(value: value), const SizedBox(height: 16), Text(label)],
-    );
-  }
-}
-
-class _Incompatible extends StatelessWidget {
-  const _Incompatible({required this.issues});
-  final List<CompatibilityIssue> issues;
-
-  String _gb(int mb) => NumberFormat('0.0', 'it').format(mb / 1024);
-
-  String _describe(AppLocalizations l10n, CompatibilityIssue issue) => switch (issue) {
-    RamIssue(:final actualMb, :final requiredMb) => l10n.issueRam(_gb(actualMb), _gb(requiredMb)),
-    DiskIssue(:final actualMb, :final requiredMb) => l10n.issueDisk(_gb(actualMb), _gb(requiredMb)),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(l10n.setupIncompatibleTitle, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 12),
-        for (final issue in issues) Text(_describe(l10n, issue)),
-        const SizedBox(height: 12),
-        Text(l10n.setupIncompatibleHint),
-      ],
-    );
-  }
-}
-
-class _Failed extends ConsumerWidget {
-  const _Failed({required this.reason});
-  final SetupFailure reason;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final message = switch (reason) {
-      SetupFailure.download => l10n.setupFailedDownload,
-      SetupFailure.hashMismatch => l10n.setupFailedHash,
-      SetupFailure.unexpected => l10n.setupFailedUnexpected,
-    };
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(message, textAlign: TextAlign.center),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: () => ref.read(setupViewModelProvider.notifier).retry(), child: Text(l10n.retry)),
-      ],
-    );
-  }
+  Widget _installStep(
+    SetupViewModel viewModel, {
+    required double download,
+    double? verify,
+    String? downloadError,
+    String? verifyError,
+  }) => InstallStep(
+    downloadFraction: download,
+    verifyFraction: verify,
+    downloadError: downloadError,
+    verifyError: verifyError,
+    onRetry: viewModel.retry,
+    onFinish: viewModel.finish,
+  );
 }

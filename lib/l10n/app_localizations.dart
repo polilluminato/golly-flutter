@@ -100,48 +100,6 @@ abstract class AppLocalizations {
   /// **'Golly'**
   String get appTitle;
 
-  /// No description provided for @setupChecking.
-  ///
-  /// In it, this message translates to:
-  /// **'Controllo del dispositivo…'**
-  String get setupChecking;
-
-  /// No description provided for @setupDownloading.
-  ///
-  /// In it, this message translates to:
-  /// **'Download del modello: {percent}%'**
-  String setupDownloading(int percent);
-
-  /// No description provided for @setupVerifying.
-  ///
-  /// In it, this message translates to:
-  /// **'Verifica del file: {percent}%'**
-  String setupVerifying(int percent);
-
-  /// No description provided for @setupIncompatibleTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Dispositivo non compatibile'**
-  String get setupIncompatibleTitle;
-
-  /// No description provided for @setupIncompatibleHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Questa app richiede più risorse di quelle disponibili. Prova da un computer più potente.'**
-  String get setupIncompatibleHint;
-
-  /// No description provided for @issueRam.
-  ///
-  /// In it, this message translates to:
-  /// **'RAM: {actual} GB, ne servono almeno {required} GB'**
-  String issueRam(String actual, String required);
-
-  /// No description provided for @issueDisk.
-  ///
-  /// In it, this message translates to:
-  /// **'Spazio libero: {actual} GB, ne servono almeno {required} GB'**
-  String issueDisk(String actual, String required);
-
   /// No description provided for @setupFailedDownload.
   ///
   /// In it, this message translates to:

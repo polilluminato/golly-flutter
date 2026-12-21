@@ -56,15 +56,18 @@ extension SetupStatePatterns on SetupState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SetupChecking value)?  checking,TResult Function( SetupIncompatible value)?  incompatible,TResult Function( SetupDownloading value)?  downloading,TResult Function( SetupVerifying value)?  verifying,TResult Function( SetupFailed value)?  failed,TResult Function( SetupReady value)?  ready,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SetupStarting value)?  starting,TResult Function( SetupWelcome value)?  welcome,TResult Function( SetupCheckingDevice value)?  checkingDevice,TResult Function( SetupDeviceChecked value)?  deviceChecked,TResult Function( SetupDownloading value)?  downloading,TResult Function( SetupVerifying value)?  verifying,TResult Function( SetupFailed value)?  failed,TResult Function( SetupInstalled value)?  installed,TResult Function( SetupReady value)?  ready,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case SetupChecking() when checking != null:
-return checking(_that);case SetupIncompatible() when incompatible != null:
-return incompatible(_that);case SetupDownloading() when downloading != null:
+case SetupStarting() when starting != null:
+return starting(_that);case SetupWelcome() when welcome != null:
+return welcome(_that);case SetupCheckingDevice() when checkingDevice != null:
+return checkingDevice(_that);case SetupDeviceChecked() when deviceChecked != null:
+return deviceChecked(_that);case SetupDownloading() when downloading != null:
 return downloading(_that);case SetupVerifying() when verifying != null:
 return verifying(_that);case SetupFailed() when failed != null:
-return failed(_that);case SetupReady() when ready != null:
+return failed(_that);case SetupInstalled() when installed != null:
+return installed(_that);case SetupReady() when ready != null:
 return ready(_that);case _:
   return orElse();
 
@@ -83,15 +86,18 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SetupChecking value)  checking,required TResult Function( SetupIncompatible value)  incompatible,required TResult Function( SetupDownloading value)  downloading,required TResult Function( SetupVerifying value)  verifying,required TResult Function( SetupFailed value)  failed,required TResult Function( SetupReady value)  ready,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SetupStarting value)  starting,required TResult Function( SetupWelcome value)  welcome,required TResult Function( SetupCheckingDevice value)  checkingDevice,required TResult Function( SetupDeviceChecked value)  deviceChecked,required TResult Function( SetupDownloading value)  downloading,required TResult Function( SetupVerifying value)  verifying,required TResult Function( SetupFailed value)  failed,required TResult Function( SetupInstalled value)  installed,required TResult Function( SetupReady value)  ready,}){
 final _that = this;
 switch (_that) {
-case SetupChecking():
-return checking(_that);case SetupIncompatible():
-return incompatible(_that);case SetupDownloading():
+case SetupStarting():
+return starting(_that);case SetupWelcome():
+return welcome(_that);case SetupCheckingDevice():
+return checkingDevice(_that);case SetupDeviceChecked():
+return deviceChecked(_that);case SetupDownloading():
 return downloading(_that);case SetupVerifying():
 return verifying(_that);case SetupFailed():
-return failed(_that);case SetupReady():
+return failed(_that);case SetupInstalled():
+return installed(_that);case SetupReady():
 return ready(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -106,15 +112,18 @@ return ready(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SetupChecking value)?  checking,TResult? Function( SetupIncompatible value)?  incompatible,TResult? Function( SetupDownloading value)?  downloading,TResult? Function( SetupVerifying value)?  verifying,TResult? Function( SetupFailed value)?  failed,TResult? Function( SetupReady value)?  ready,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SetupStarting value)?  starting,TResult? Function( SetupWelcome value)?  welcome,TResult? Function( SetupCheckingDevice value)?  checkingDevice,TResult? Function( SetupDeviceChecked value)?  deviceChecked,TResult? Function( SetupDownloading value)?  downloading,TResult? Function( SetupVerifying value)?  verifying,TResult? Function( SetupFailed value)?  failed,TResult? Function( SetupInstalled value)?  installed,TResult? Function( SetupReady value)?  ready,}){
 final _that = this;
 switch (_that) {
-case SetupChecking() when checking != null:
-return checking(_that);case SetupIncompatible() when incompatible != null:
-return incompatible(_that);case SetupDownloading() when downloading != null:
+case SetupStarting() when starting != null:
+return starting(_that);case SetupWelcome() when welcome != null:
+return welcome(_that);case SetupCheckingDevice() when checkingDevice != null:
+return checkingDevice(_that);case SetupDeviceChecked() when deviceChecked != null:
+return deviceChecked(_that);case SetupDownloading() when downloading != null:
 return downloading(_that);case SetupVerifying() when verifying != null:
 return verifying(_that);case SetupFailed() when failed != null:
-return failed(_that);case SetupReady() when ready != null:
+return failed(_that);case SetupInstalled() when installed != null:
+return installed(_that);case SetupReady() when ready != null:
 return ready(_that);case _:
   return null;
 
@@ -132,14 +141,17 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  checking,TResult Function( List<CompatibilityIssue> issues)?  incompatible,TResult Function( int percent)?  downloading,TResult Function( double fraction)?  verifying,TResult Function( SetupFailure reason)?  failed,TResult Function()?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  starting,TResult Function( bool isConsentGiven)?  welcome,TResult Function()?  checkingDevice,TResult Function( DeviceReport report)?  deviceChecked,TResult Function( int percent)?  downloading,TResult Function( double fraction)?  verifying,TResult Function( SetupFailure reason)?  failed,TResult Function()?  installed,TResult Function()?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case SetupChecking() when checking != null:
-return checking();case SetupIncompatible() when incompatible != null:
-return incompatible(_that.issues);case SetupDownloading() when downloading != null:
+case SetupStarting() when starting != null:
+return starting();case SetupWelcome() when welcome != null:
+return welcome(_that.isConsentGiven);case SetupCheckingDevice() when checkingDevice != null:
+return checkingDevice();case SetupDeviceChecked() when deviceChecked != null:
+return deviceChecked(_that.report);case SetupDownloading() when downloading != null:
 return downloading(_that.percent);case SetupVerifying() when verifying != null:
 return verifying(_that.fraction);case SetupFailed() when failed != null:
-return failed(_that.reason);case SetupReady() when ready != null:
+return failed(_that.reason);case SetupInstalled() when installed != null:
+return installed();case SetupReady() when ready != null:
 return ready();case _:
   return orElse();
 
@@ -158,14 +170,17 @@ return ready();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  checking,required TResult Function( List<CompatibilityIssue> issues)  incompatible,required TResult Function( int percent)  downloading,required TResult Function( double fraction)  verifying,required TResult Function( SetupFailure reason)  failed,required TResult Function()  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  starting,required TResult Function( bool isConsentGiven)  welcome,required TResult Function()  checkingDevice,required TResult Function( DeviceReport report)  deviceChecked,required TResult Function( int percent)  downloading,required TResult Function( double fraction)  verifying,required TResult Function( SetupFailure reason)  failed,required TResult Function()  installed,required TResult Function()  ready,}) {final _that = this;
 switch (_that) {
-case SetupChecking():
-return checking();case SetupIncompatible():
-return incompatible(_that.issues);case SetupDownloading():
+case SetupStarting():
+return starting();case SetupWelcome():
+return welcome(_that.isConsentGiven);case SetupCheckingDevice():
+return checkingDevice();case SetupDeviceChecked():
+return deviceChecked(_that.report);case SetupDownloading():
 return downloading(_that.percent);case SetupVerifying():
 return verifying(_that.fraction);case SetupFailed():
-return failed(_that.reason);case SetupReady():
+return failed(_that.reason);case SetupInstalled():
+return installed();case SetupReady():
 return ready();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -180,14 +195,17 @@ return ready();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  checking,TResult? Function( List<CompatibilityIssue> issues)?  incompatible,TResult? Function( int percent)?  downloading,TResult? Function( double fraction)?  verifying,TResult? Function( SetupFailure reason)?  failed,TResult? Function()?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  starting,TResult? Function( bool isConsentGiven)?  welcome,TResult? Function()?  checkingDevice,TResult? Function( DeviceReport report)?  deviceChecked,TResult? Function( int percent)?  downloading,TResult? Function( double fraction)?  verifying,TResult? Function( SetupFailure reason)?  failed,TResult? Function()?  installed,TResult? Function()?  ready,}) {final _that = this;
 switch (_that) {
-case SetupChecking() when checking != null:
-return checking();case SetupIncompatible() when incompatible != null:
-return incompatible(_that.issues);case SetupDownloading() when downloading != null:
+case SetupStarting() when starting != null:
+return starting();case SetupWelcome() when welcome != null:
+return welcome(_that.isConsentGiven);case SetupCheckingDevice() when checkingDevice != null:
+return checkingDevice();case SetupDeviceChecked() when deviceChecked != null:
+return deviceChecked(_that.report);case SetupDownloading() when downloading != null:
 return downloading(_that.percent);case SetupVerifying() when verifying != null:
 return verifying(_that.fraction);case SetupFailed() when failed != null:
-return failed(_that.reason);case SetupReady() when ready != null:
+return failed(_that.reason);case SetupInstalled() when installed != null:
+return installed();case SetupReady() when ready != null:
 return ready();case _:
   return null;
 
@@ -199,8 +217,8 @@ return ready();case _:
 /// @nodoc
 
 
-class SetupChecking implements SetupState {
-  const SetupChecking();
+class SetupStarting implements SetupState {
+  const SetupStarting();
   
 
 
@@ -210,7 +228,7 @@ class SetupChecking implements SetupState {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupChecking);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupStarting);
 }
 
 
@@ -219,7 +237,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'SetupState.checking()';
+    return 'SetupState.starting()';
 }
 
 
@@ -231,51 +249,45 @@ String toString() {
 /// @nodoc
 
 
-class SetupIncompatible implements SetupState {
-  const SetupIncompatible( List<CompatibilityIssue> issues): _issues = issues;
+class SetupWelcome implements SetupState {
+  const SetupWelcome({required this.isConsentGiven});
   
 
- final  List<CompatibilityIssue> _issues;
- List<CompatibilityIssue> get issues {
-  if (_issues is EqualUnmodifiableListView) return _issues;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_issues);
-}
-
+ final  bool isConsentGiven;
 
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SetupIncompatibleCopyWith<SetupIncompatible> get copyWith => _$SetupIncompatibleCopyWithImpl<SetupIncompatible>(this, _$identity);
+$SetupWelcomeCopyWith<SetupWelcome> get copyWith => _$SetupWelcomeCopyWithImpl<SetupWelcome>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupIncompatible&&const DeepCollectionEquality().equals(other.issues, _issues));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupWelcome&&(identical(other.isConsentGiven, isConsentGiven) || other.isConsentGiven == isConsentGiven));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_issues));
+    return Object.hash(runtimeType,isConsentGiven);
 }
 
 @override
 String toString() {
-    return 'SetupState.incompatible(issues: $issues)';
+    return 'SetupState.welcome(isConsentGiven: $isConsentGiven)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $SetupIncompatibleCopyWith<$Res> implements $SetupStateCopyWith<$Res> {
-  factory $SetupIncompatibleCopyWith(SetupIncompatible value, $Res Function(SetupIncompatible) _then) = _$SetupIncompatibleCopyWithImpl;
+abstract mixin class $SetupWelcomeCopyWith<$Res> implements $SetupStateCopyWith<$Res> {
+  factory $SetupWelcomeCopyWith(SetupWelcome value, $Res Function(SetupWelcome) _then) = _$SetupWelcomeCopyWithImpl;
 @useResult
 $Res call({
- List<CompatibilityIssue> issues
+ bool isConsentGiven
 });
 
 
@@ -283,23 +295,132 @@ $Res call({
 
 }
 /// @nodoc
-class _$SetupIncompatibleCopyWithImpl<$Res>
-    implements $SetupIncompatibleCopyWith<$Res> {
-  _$SetupIncompatibleCopyWithImpl(this._self, this._then);
+class _$SetupWelcomeCopyWithImpl<$Res>
+    implements $SetupWelcomeCopyWith<$Res> {
+  _$SetupWelcomeCopyWithImpl(this._self, this._then);
 
-  final SetupIncompatible _self;
-  final $Res Function(SetupIncompatible) _then;
+  final SetupWelcome _self;
+  final $Res Function(SetupWelcome) _then;
 
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? issues = null,}) {
-  return _then(SetupIncompatible(
-null == issues ? _self._issues : issues // ignore: cast_nullable_to_non_nullable
-as List<CompatibilityIssue>,
+@pragma('vm:prefer-inline') $Res call({Object? isConsentGiven = null,}) {
+  return _then(SetupWelcome(
+isConsentGiven: null == isConsentGiven ? _self.isConsentGiven : isConsentGiven // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
 
+}
+
+/// @nodoc
+
+
+class SetupCheckingDevice implements SetupState {
+  const SetupCheckingDevice();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupCheckingDevice);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SetupState.checkingDevice()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SetupDeviceChecked implements SetupState {
+  const SetupDeviceChecked(this.report);
+  
+
+ final  DeviceReport report;
+
+/// Create a copy of SetupState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SetupDeviceCheckedCopyWith<SetupDeviceChecked> get copyWith => _$SetupDeviceCheckedCopyWithImpl<SetupDeviceChecked>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupDeviceChecked&&(identical(other.report, report) || other.report == report));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,report);
+}
+
+@override
+String toString() {
+    return 'SetupState.deviceChecked(report: $report)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SetupDeviceCheckedCopyWith<$Res> implements $SetupStateCopyWith<$Res> {
+  factory $SetupDeviceCheckedCopyWith(SetupDeviceChecked value, $Res Function(SetupDeviceChecked) _then) = _$SetupDeviceCheckedCopyWithImpl;
+@useResult
+$Res call({
+ DeviceReport report
+});
+
+
+$DeviceReportCopyWith<$Res> get report;
+
+}
+/// @nodoc
+class _$SetupDeviceCheckedCopyWithImpl<$Res>
+    implements $SetupDeviceCheckedCopyWith<$Res> {
+  _$SetupDeviceCheckedCopyWithImpl(this._self, this._then);
+
+  final SetupDeviceChecked _self;
+  final $Res Function(SetupDeviceChecked) _then;
+
+/// Create a copy of SetupState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? report = null,}) {
+  return _then(SetupDeviceChecked(
+null == report ? _self.report : report // ignore: cast_nullable_to_non_nullable
+as DeviceReport,
+  ));
+}
+
+/// Create a copy of SetupState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DeviceReportCopyWith<$Res> get report {
+  
+  return $DeviceReportCopyWith<$Res>(_self.report, (value) {
+    return _then(_self.copyWith(report: value));
+  });
+}
 }
 
 /// @nodoc
@@ -505,6 +626,38 @@ as SetupFailure,
 
 
 }
+
+/// @nodoc
+
+
+class SetupInstalled implements SetupState {
+  const SetupInstalled();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupInstalled);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SetupState.installed()';
+}
+
+
+}
+
+
+
 
 /// @nodoc
 

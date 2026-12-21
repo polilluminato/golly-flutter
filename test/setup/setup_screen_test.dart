@@ -1,38 +1,146 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:golly/app/localization.dart';
+import 'package:golly/llm/llm_view_model.dart';
+import 'package:golly/routing/app_router.dart';
 import 'package:golly/setup/compatibility.dart';
+import 'package:golly/setup/device_capabilities.dart';
+import 'package:golly/setup/model_installer.dart';
 import 'package:golly/setup/setup_screen.dart';
 import 'package:golly/setup/setup_view_model.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:golly/setup/widgets/check_row.dart';
+import 'package:golly/setup/widgets/setup_layout.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../chat/chat_screen_test.dart' show FixedLlm, ready;
 import '../helpers/pump_app.dart';
+import 'setup_view_model_test.dart' show FakeInstaller, correctHash;
 
 class FixedSetup extends SetupViewModel {
   FixedSetup(this.fixed);
   final SetupState fixed;
-  int retries = 0;
+  final List<String> calls = [];
   @override
   SetupState build() => fixed;
   @override
-  Future<void> retry() async => retries++;
+  Future<void> retry() async => calls.add('retry');
+  @override
+  Future<void> recheckDevice() async => calls.add('recheck');
+  @override
+  void goBackToWelcome() => calls.add('back');
 }
 
+const okReport = DeviceReport(totalRamMb: 16000, requiredRamMb: 15000, freeDiskMb: 50000, requiredDiskMb: 8192);
+
 void main() {
-  testWidgets('incompatible shows actual and required RAM in GB', (tester) async {
-    const state = SetupState.incompatible([CompatibilityIssue.ram(actualMb: 7800, requiredMb: 15000)]);
-    await pumpApp(tester, const SetupScreen(), overrides: [setupViewModelProvider.overrideWith(() => FixedSetup(state))]);
-    expect(find.textContaining('7,6 GB'), findsOneWidget);
-    expect(find.textContaining('14,6 GB'), findsOneWidget);
+  Future<FixedSetup> pumpSetup(WidgetTester tester, SetupState state) async {
+    setWindow(tester, const Size(400, 800));
+    final viewModel = FixedSetup(state);
+    await pumpApp(tester, const SetupScreen(), overrides: [setupViewModelProvider.overrideWith(() => viewModel)]);
+    await tester.pump();
+    return viewModel;
+  }
+
+  List<bool> done(WidgetTester tester) => [for (final row in tester.widgetList<CheckRow>(find.byType(CheckRow))) row.isDone];
+
+  for (final (state, step) in [
+    (const SetupState.welcome(isConsentGiven: false), 1),
+    (const SetupState.checkingDevice(), 2),
+    (const SetupState.deviceChecked(okReport), 2),
+    (const SetupState.failed(SetupFailure.deviceCheck), 2),
+    (const SetupState.downloading(42), 3),
+    (const SetupState.verifying(0.5), 3),
+    (const SetupState.failed(SetupFailure.download), 3),
+    (const SetupState.installed(), 3),
+  ]) {
+    testWidgets('$state is step $step', (tester) async {
+      await pumpSetup(tester, state);
+      expect(find.text('Passo $step di 3'), findsOneWidget);
+    });
+  }
+
+  for (final state in [const SetupState.starting(), const SetupState.ready()]) {
+    testWidgets('$state shows a neutral indicator, not the onboarding', (tester) async {
+      await pumpSetup(tester, state);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SetupLayout), findsNothing);
+    });
+  }
+
+  testWidgets('downloading shows the percentage', (tester) async {
+    await pumpSetup(tester, const SetupState.downloading(42));
+    expect(find.text('42%'), findsOneWidget);
   });
 
-  testWidgets('download progress shows the percentage', (tester) async {
-    await pumpApp(tester, const SetupScreen(),
-        overrides: [setupViewModelProvider.overrideWith(() => FixedSetup(const SetupState.downloading(42)))]);
-    expect(find.textContaining('42%'), findsOneWidget);
+  testWidgets('verified but not yet activated: the chat cannot start', (tester) async {
+    await pumpSetup(tester, const SetupState.verifying(1));
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
   });
 
-  testWidgets('failure offers retry', (tester) async {
-    final vm = FixedSetup(const SetupState.failed(SetupFailure.hashMismatch));
-    await pumpApp(tester, const SetupScreen(), overrides: [setupViewModelProvider.overrideWith(() => vm)]);
+  for (final (failure, row, ticks) in [
+    (SetupFailure.download, 0, [false, false]),
+    (SetupFailure.hashMismatch, 1, [false, false]),
+    (SetupFailure.unexpected, 1, [true, false]),
+  ]) {
+    testWidgets('$failure shows on row $row and retries', (tester) async {
+      final viewModel = await pumpSetup(tester, SetupState.failed(failure));
+      expect(done(tester), ticks);
+      final retry = find.descendant(of: find.byType(CheckRow).at(row), matching: find.text('Riprova'));
+      await tester.tap(retry);
+      expect(viewModel.calls, ['retry']);
+    });
+  }
+
+  testWidgets('a failed device check retries', (tester) async {
+    final viewModel = await pumpSetup(tester, const SetupState.failed(SetupFailure.deviceCheck));
     await tester.tap(find.text('Riprova'));
-    expect(vm.retries, 1);
+    expect(viewModel.calls, ['retry']);
+  });
+
+  testWidgets('system back leaves the device check for the welcome step', (tester) async {
+    final viewModel = await pumpSetup(tester, const SetupState.deviceChecked(okReport));
+    await tester.binding.handlePopRoute();
+    expect(viewModel.calls, ['back']);
+  });
+
+  testWidgets('system back does nothing to a running download', (tester) async {
+    final viewModel = await pumpSetup(tester, const SetupState.downloading(42));
+    await tester.binding.handlePopRoute();
+    expect(viewModel.calls, isEmpty);
+  });
+
+  testWidgets('from the first launch to the chat', (tester) async {
+    setWindow(tester, const Size(400, 800));
+    SharedPreferences.setMockInitialValues({});
+    final installer = FakeInstaller();
+    final router = GoRouter(initialLocation: Routes.setup, routes: appRoutes);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        modelInstallerProvider.overrideWithValue(installer),
+        deviceCapabilitiesProvider.overrideWith((_) async => const DeviceCapabilities(totalRamMb: 16000, freeDiskMb: 50000)),
+        sha256OfFileProvider.overrideWithValue((path, {onProgress}) async => correctHash),
+        llmViewModelProvider.overrideWith(() => FixedLlm(ready(isGpu: true))),
+      ],
+      child: MaterialApp.router(
+        locale: appLocale,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: const [appLocale],
+        routerConfig: router,
+      ),
+    ));
+    await settle(tester);
+    await tester.tap(find.textContaining('Sono un adulto'));
+    await tester.pump();
+    await tester.tap(find.text('Avanti'));
+    await settle(tester);
+    expect(installer.installCalls, 0);
+    await tester.tap(find.text('Scarica il modello'));
+    await settle(tester);
+    await tester.tap(find.text('Inizia a chattare'));
+    await settle(tester);
+    expect(router.state.uri.path, Routes.newChat);
+    expect(find.text('Di cosa vuoi parlare?'), findsOneWidget);
   });
 }

@@ -1,47 +1,6 @@
 {
   "@@locale": "it",
   "appTitle": "Golly",
-  "setupChecking": "Controllo del dispositivo…",
-  "setupDownloading": "Download del modello: {percent}%",
-  "@setupDownloading": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "setupVerifying": "Verifica del file: {percent}%",
-  "@setupVerifying": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "setupIncompatibleTitle": "Dispositivo non compatibile",
-  "setupIncompatibleHint": "Questa app richiede più risorse di quelle disponibili. Prova da un computer più potente.",
-  "issueRam": "RAM: {actual} GB, ne servono almeno {required} GB",
-  "@issueRam": {
-    "placeholders": {
-      "actual": {
-        "type": "String"
-      },
-      "required": {
-        "type": "String"
-      }
-    }
-  },
-  "issueDisk": "Spazio libero: {actual} GB, ne servono almeno {required} GB",
-  "@issueDisk": {
-    "placeholders": {
-      "actual": {
-        "type": "String"
-      },
-      "required": {
-        "type": "String"
-      }
-    }
-  },
   "setupFailedDownload": "Download non riuscito. Controlla la connessione e riprova.",
   "setupFailedHash": "Il file scaricato è danneggiato ed è stato eliminato.",
   "retry": "Riprova",

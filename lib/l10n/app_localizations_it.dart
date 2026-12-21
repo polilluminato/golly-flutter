@@ -13,36 +13,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appTitle => 'Golly';
 
   @override
-  String get setupChecking => 'Controllo del dispositivo…';
-
-  @override
-  String setupDownloading(int percent) {
-    return 'Download del modello: $percent%';
-  }
-
-  @override
-  String setupVerifying(int percent) {
-    return 'Verifica del file: $percent%';
-  }
-
-  @override
-  String get setupIncompatibleTitle => 'Dispositivo non compatibile';
-
-  @override
-  String get setupIncompatibleHint =>
-      'Questa app richiede più risorse di quelle disponibili. Prova da un computer più potente.';
-
-  @override
-  String issueRam(String actual, String required) {
-    return 'RAM: $actual GB, ne servono almeno $required GB';
-  }
-
-  @override
-  String issueDisk(String actual, String required) {
-    return 'Spazio libero: $actual GB, ne servono almeno $required GB';
-  }
-
-  @override
   String get setupFailedDownload =>
       'Download non riuscito. Controlla la connessione e riprova.';
 

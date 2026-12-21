@@ -18,15 +18,26 @@ part 'setup_view_model.g.dart';
 /// SharedPreferences key holding the SHA-256 that matched the installed file.
 const String verifiedShaKey = 'verified_sha256';
 
-enum SetupFailure { download, hashMismatch, unexpected }
+/// SharedPreferences key: true once an adult accepted the conditions.
+const String consentKey = 'onboarding_consent';
+
+enum SetupFailure { deviceCheck, download, hashMismatch, unexpected }
 
 @freezed
 sealed class SetupState with _$SetupState {
-  const factory SetupState.checking() = SetupChecking;
-  const factory SetupState.incompatible(List<CompatibilityIssue> issues) = SetupIncompatible;
+  /// Launch: nothing to show yet.
+  const factory SetupState.starting() = SetupStarting;
+  const factory SetupState.welcome({required bool isConsentGiven}) = SetupWelcome;
+  const factory SetupState.checkingDevice() = SetupCheckingDevice;
+  const factory SetupState.deviceChecked(DeviceReport report) = SetupDeviceChecked;
   const factory SetupState.downloading(int percent) = SetupDownloading;
   const factory SetupState.verifying(double fraction) = SetupVerifying;
   const factory SetupState.failed(SetupFailure reason) = SetupFailed;
+
+  /// Just installed: waits for the user to open the chat.
+  const factory SetupState.installed() = SetupInstalled;
+
+  /// Goes to the chat on its own.
   const factory SetupState.ready() = SetupReady;
 }
 
@@ -45,43 +56,98 @@ class SetupViewModel extends _$SetupViewModel {
 
   @override
   SetupState build() {
-    unawaited(Future.microtask(_run));
-    return const SetupState.checking();
+    unawaited(Future.microtask(_start));
+    return const SetupState.starting();
+  }
+
+  Future<void> acceptConsent() async {
+    if (state is! SetupWelcome) return;
+    state = const SetupState.checkingDevice();
+    try {
+      await (await SharedPreferences.getInstance()).setBool(consentKey, true);
+    } on Object {
+      state = const SetupState.failed(SetupFailure.deviceCheck);
+      return;
+    }
+    await _continue();
+  }
+
+  void goBackToWelcome() {
+    if (state case SetupDeviceChecked() || SetupFailed(reason: SetupFailure.deviceCheck)) {
+      state = const SetupState.welcome(isConsentGiven: true);
+    }
+  }
+
+  Future<void> recheckDevice() async {
+    state = const SetupState.checkingDevice();
+    await _continue();
+  }
+
+  Future<void> startDownload() async {
+    final current = state;
+    if (current is! SetupDeviceChecked || !current.report.canRun) return;
+    state = const SetupState.downloading(0);
+    await _continue(isDownloadConfirmed: true);
   }
 
   Future<void> retry() async {
-    state = const SetupState.checking();
-    await _run();
-  }
-
-  Future<void> _run() async {
-    try {
-      await _prepare();
-    } on Object {
-      // Any unforeseen error must end on a screen with "Riprova", never a frozen progress bar.
-      state = const SetupState.failed(SetupFailure.unexpected);
+    final current = state;
+    if (current is! SetupFailed) return;
+    if (current.reason == SetupFailure.deviceCheck) {
+      state = const SetupState.checkingDevice();
+      return _start();
     }
+    state = current.reason == SetupFailure.unexpected
+        ? const SetupState.verifying(0)
+        : const SetupState.downloading(0);
+    await _continue(isDownloadConfirmed: true);
   }
 
-  Future<void> _prepare() async {
-    final isInstalled = await _installer.isInstalled(Env.modelFileName);
-    final caps = await ref.read(deviceCapabilitiesProvider.future);
-    final result = checkCompatibility(caps: caps, isAndroid: Platform.isAndroid, isModelInstalled: isInstalled);
-    if (result is Incompatible) {
-      state = SetupState.incompatible(result.issues);
+  void finish() {
+    if (state is SetupInstalled) state = const SetupState.ready();
+  }
+
+  Future<void> _start() async {
+    try {
+      final isConsentGiven = (await SharedPreferences.getInstance()).getBool(consentKey) ?? false;
+      if (!isConsentGiven) {
+        state = const SetupState.welcome(isConsentGiven: false);
+        return;
+      }
+    } on Object {
+      state = const SetupState.failed(SetupFailure.deviceCheck);
       return;
     }
-    if (isInstalled && await _isVerified()) return _activate();
-    if (!isInstalled && !await _download()) return;
-    await _verify();
+    await _continue();
+  }
+
+  /// Goes as far as it can without the user: only a confirmed download goes past the device check.
+  Future<void> _continue({bool isDownloadConfirmed = false}) async {
+    // Any unforeseen error must end on a screen with "Riprova", never a frozen progress bar.
+    var failure = SetupFailure.deviceCheck;
+    try {
+      final isInstalled = await _installer.isInstalled(Env.modelFileName);
+      final caps = await ref.refresh(deviceCapabilitiesProvider.future);
+      final report = reportDevice(caps: caps, isAndroid: Platform.isAndroid, isModelInstalled: isInstalled);
+      failure = SetupFailure.unexpected;
+      if (!report.canRun || (!isInstalled && !isDownloadConfirmed)) {
+        state = SetupState.deviceChecked(report);
+        return;
+      }
+      if (isInstalled && await _isVerified()) return await _activate(const SetupState.ready());
+      if (!isInstalled && !await _download()) return;
+      await _verify();
+    } on Object {
+      state = SetupState.failed(failure);
+    }
   }
 
   Future<bool> _isVerified() async =>
       (await SharedPreferences.getInstance()).getString(verifiedShaKey) == Env.modelSha256;
 
-  Future<void> _activate() async {
+  Future<void> _activate(SetupState next) async {
     await _installer.activate(Env.modelUrl);
-    state = const SetupState.ready();
+    state = next;
   }
 
   Future<bool> _download() async {
@@ -89,7 +155,7 @@ class SetupViewModel extends _$SetupViewModel {
     try {
       await _installer.install(url: Env.modelUrl, onProgress: (percent) => state = SetupState.downloading(percent));
       return true;
-    } on Exception {
+    } on Object {
       state = const SetupState.failed(SetupFailure.download);
       return false;
     }
@@ -107,6 +173,6 @@ class SetupViewModel extends _$SetupViewModel {
       return;
     }
     await prefs.setString(verifiedShaKey, hash);
-    await _activate();
+    await _activate(const SetupState.installed());
   }
 }

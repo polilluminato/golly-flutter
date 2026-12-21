@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +19,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../chat/chat_screen_test.dart' show FixedLlm, ready;
 import '../helpers/pump_app.dart';
 import 'setup_view_model_test.dart' show FakeInstaller, correctHash;
+
+/// Reports [percent] once, then waits forever, like an Android download without a network.
+class StuckInstaller extends FakeInstaller {
+  late void Function(int percent) report;
+  @override
+  Future<void> install({required String url, required void Function(int percent) onProgress}) {
+    report = onProgress;
+    return Completer<void>().future;
+  }
+}
 
 class FixedSetup extends SetupViewModel {
   FixedSetup(this.fixed);
@@ -142,5 +154,28 @@ void main() {
     await settle(tester);
     expect(router.state.uri.path, Routes.newChat);
     expect(find.text('Di cosa vuoi parlare?'), findsOneWidget);
+  });
+
+  testWidgets('a download without progress says to check the connection, until it moves again', (tester) async {
+    SharedPreferences.setMockInitialValues({consentKey: true});
+    final installer = StuckInstaller();
+    setWindow(tester, const Size(400, 800));
+    await pumpApp(tester, const SetupScreen(), overrides: [
+      modelInstallerProvider.overrideWithValue(installer),
+      deviceCapabilitiesProvider.overrideWith((_) async => const DeviceCapabilities(totalRamMb: 16000, freeDiskMb: 50000)),
+    ]);
+    await settle(tester);
+    await tester.tap(find.text('Scarica il modello'));
+    await settle(tester);
+    expect(find.textContaining('Controlla il Wi-Fi'), findsNothing);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump();
+    expect(find.textContaining('Controlla il Wi-Fi'), findsOneWidget);
+    installer.report(3);
+    await tester.pump();
+    expect(find.textContaining('Controlla il Wi-Fi'), findsNothing);
+    expect(find.text('3%'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 31));
   });
 }

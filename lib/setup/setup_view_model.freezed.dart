@@ -141,14 +141,14 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  starting,TResult Function( bool isConsentGiven)?  welcome,TResult Function()?  checkingDevice,TResult Function( DeviceReport report)?  deviceChecked,TResult Function( int percent)?  downloading,TResult Function( double fraction)?  verifying,TResult Function( SetupFailure reason)?  failed,TResult Function()?  installed,TResult Function()?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  starting,TResult Function( bool isConsentGiven)?  welcome,TResult Function()?  checkingDevice,TResult Function( DeviceReport report)?  deviceChecked,TResult Function( int percent,  bool isStalled)?  downloading,TResult Function( double fraction)?  verifying,TResult Function( SetupFailure reason)?  failed,TResult Function()?  installed,TResult Function()?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SetupStarting() when starting != null:
 return starting();case SetupWelcome() when welcome != null:
 return welcome(_that.isConsentGiven);case SetupCheckingDevice() when checkingDevice != null:
 return checkingDevice();case SetupDeviceChecked() when deviceChecked != null:
 return deviceChecked(_that.report);case SetupDownloading() when downloading != null:
-return downloading(_that.percent);case SetupVerifying() when verifying != null:
+return downloading(_that.percent,_that.isStalled);case SetupVerifying() when verifying != null:
 return verifying(_that.fraction);case SetupFailed() when failed != null:
 return failed(_that.reason);case SetupInstalled() when installed != null:
 return installed();case SetupReady() when ready != null:
@@ -170,14 +170,14 @@ return ready();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  starting,required TResult Function( bool isConsentGiven)  welcome,required TResult Function()  checkingDevice,required TResult Function( DeviceReport report)  deviceChecked,required TResult Function( int percent)  downloading,required TResult Function( double fraction)  verifying,required TResult Function( SetupFailure reason)  failed,required TResult Function()  installed,required TResult Function()  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  starting,required TResult Function( bool isConsentGiven)  welcome,required TResult Function()  checkingDevice,required TResult Function( DeviceReport report)  deviceChecked,required TResult Function( int percent,  bool isStalled)  downloading,required TResult Function( double fraction)  verifying,required TResult Function( SetupFailure reason)  failed,required TResult Function()  installed,required TResult Function()  ready,}) {final _that = this;
 switch (_that) {
 case SetupStarting():
 return starting();case SetupWelcome():
 return welcome(_that.isConsentGiven);case SetupCheckingDevice():
 return checkingDevice();case SetupDeviceChecked():
 return deviceChecked(_that.report);case SetupDownloading():
-return downloading(_that.percent);case SetupVerifying():
+return downloading(_that.percent,_that.isStalled);case SetupVerifying():
 return verifying(_that.fraction);case SetupFailed():
 return failed(_that.reason);case SetupInstalled():
 return installed();case SetupReady():
@@ -195,14 +195,14 @@ return ready();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  starting,TResult? Function( bool isConsentGiven)?  welcome,TResult? Function()?  checkingDevice,TResult? Function( DeviceReport report)?  deviceChecked,TResult? Function( int percent)?  downloading,TResult? Function( double fraction)?  verifying,TResult? Function( SetupFailure reason)?  failed,TResult? Function()?  installed,TResult? Function()?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  starting,TResult? Function( bool isConsentGiven)?  welcome,TResult? Function()?  checkingDevice,TResult? Function( DeviceReport report)?  deviceChecked,TResult? Function( int percent,  bool isStalled)?  downloading,TResult? Function( double fraction)?  verifying,TResult? Function( SetupFailure reason)?  failed,TResult? Function()?  installed,TResult? Function()?  ready,}) {final _that = this;
 switch (_that) {
 case SetupStarting() when starting != null:
 return starting();case SetupWelcome() when welcome != null:
 return welcome(_that.isConsentGiven);case SetupCheckingDevice() when checkingDevice != null:
 return checkingDevice();case SetupDeviceChecked() when deviceChecked != null:
 return deviceChecked(_that.report);case SetupDownloading() when downloading != null:
-return downloading(_that.percent);case SetupVerifying() when verifying != null:
+return downloading(_that.percent,_that.isStalled);case SetupVerifying() when verifying != null:
 return verifying(_that.fraction);case SetupFailed() when failed != null:
 return failed(_that.reason);case SetupInstalled() when installed != null:
 return installed();case SetupReady() when ready != null:
@@ -427,10 +427,11 @@ $DeviceReportCopyWith<$Res> get report {
 
 
 class SetupDownloading implements SetupState {
-  const SetupDownloading(this.percent);
+  const SetupDownloading(this.percent, {this.isStalled = false});
   
 
  final  int percent;
+@JsonKey() final  bool isStalled;
 
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
@@ -442,18 +443,18 @@ $SetupDownloadingCopyWith<SetupDownloading> get copyWith => _$SetupDownloadingCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupDownloading&&(identical(other.percent, percent) || other.percent == percent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupDownloading&&(identical(other.percent, percent) || other.percent == percent)&&(identical(other.isStalled, isStalled) || other.isStalled == isStalled));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,percent);
+    return Object.hash(runtimeType,percent,isStalled);
 }
 
 @override
 String toString() {
-    return 'SetupState.downloading(percent: $percent)';
+    return 'SetupState.downloading(percent: $percent, isStalled: $isStalled)';
 }
 
 
@@ -464,7 +465,7 @@ abstract mixin class $SetupDownloadingCopyWith<$Res> implements $SetupStateCopyW
   factory $SetupDownloadingCopyWith(SetupDownloading value, $Res Function(SetupDownloading) _then) = _$SetupDownloadingCopyWithImpl;
 @useResult
 $Res call({
- int percent
+ int percent, bool isStalled
 });
 
 
@@ -481,10 +482,11 @@ class _$SetupDownloadingCopyWithImpl<$Res>
 
 /// Create a copy of SetupState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? percent = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? percent = null,Object? isStalled = null,}) {
   return _then(SetupDownloading(
 null == percent ? _self.percent : percent // ignore: cast_nullable_to_non_nullable
-as int,
+as int,isStalled: null == isStalled ? _self.isStalled : isStalled // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

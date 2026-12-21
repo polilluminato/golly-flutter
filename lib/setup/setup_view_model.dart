@@ -21,6 +21,12 @@ const String verifiedShaKey = 'verified_sha256';
 /// SharedPreferences key: true once an adult accepted the conditions.
 const String consentKey = 'onboarding_consent';
 
+/// SharedPreferences key: how much of the current model was downloaded, in percent.
+const String downloadedPercentKey = 'downloaded_percent_${Env.modelFileName}';
+
+/// Without progress for this long, the user is told to check the connection.
+const Duration _stallTimeout = Duration(seconds: 30);
+
 enum SetupFailure { deviceCheck, download, hashMismatch, unexpected }
 
 @freezed
@@ -30,7 +36,9 @@ sealed class SetupState with _$SetupState {
   const factory SetupState.welcome({required bool isConsentGiven}) = SetupWelcome;
   const factory SetupState.checkingDevice() = SetupCheckingDevice;
   const factory SetupState.deviceChecked(DeviceReport report) = SetupDeviceChecked;
-  const factory SetupState.downloading(int percent) = SetupDownloading;
+
+  /// [isStalled]: no progress for a while. Android waits for a network without failing.
+  const factory SetupState.downloading(int percent, {@Default(false) bool isStalled}) = SetupDownloading;
   const factory SetupState.verifying(double fraction) = SetupVerifying;
   const factory SetupState.failed(SetupFailure reason) = SetupFailed;
 
@@ -53,6 +61,8 @@ Future<DeviceCapabilities> deviceCapabilities(Ref ref) async {
 @riverpod
 class SetupViewModel extends _$SetupViewModel {
   ModelInstaller get _installer => ref.read(modelInstallerProvider);
+
+  int get modelSizeBytes => Env.modelSizeBytes;
 
   @override
   SetupState build() {
@@ -128,7 +138,12 @@ class SetupViewModel extends _$SetupViewModel {
     try {
       final isInstalled = await _installer.isInstalled(Env.modelFileName);
       final caps = await ref.refresh(deviceCapabilitiesProvider.future);
-      final report = reportDevice(caps: caps, isAndroid: Platform.isAndroid, isModelInstalled: isInstalled);
+      final report = reportDevice(
+        caps: caps,
+        isAndroid: Platform.isAndroid,
+        isModelInstalled: isInstalled,
+        downloadedMb: await _downloadedMb(),
+      );
       failure = SetupFailure.unexpected;
       if (!report.canRun || (!isInstalled && !isDownloadConfirmed)) {
         state = SetupState.deviceChecked(report);
@@ -142,6 +157,12 @@ class SetupViewModel extends _$SetupViewModel {
     }
   }
 
+  // shortcut: counts only the progress seen while the app was open, upgrade by reading the partial file's size.
+  Future<int> _downloadedMb() async {
+    final percent = (await SharedPreferences.getInstance()).getInt(downloadedPercentKey) ?? 0;
+    return modelSizeBytes * percent ~/ 100 ~/ (1024 * 1024);
+  }
+
   Future<bool> _isVerified() async =>
       (await SharedPreferences.getInstance()).getString(verifiedShaKey) == Env.modelSha256;
 
@@ -151,13 +172,31 @@ class SetupViewModel extends _$SetupViewModel {
   }
 
   Future<bool> _download() async {
-    state = const SetupState.downloading(0);
+    final prefs = await SharedPreferences.getInstance();
+    late Timer stallTimer;
+    void report(int percent) {
+      state = SetupState.downloading(percent);
+      stallTimer = Timer(_stallTimeout, () {
+        if (ref.mounted) state = SetupState.downloading(percent, isStalled: true);
+      });
+    }
+
+    report(0);
     try {
-      await _installer.install(url: Env.modelUrl, onProgress: (percent) => state = SetupState.downloading(percent));
+      await _installer.install(
+        url: Env.modelUrl,
+        onProgress: (percent) {
+          stallTimer.cancel();
+          report(percent);
+          unawaited(prefs.setInt(downloadedPercentKey, percent));
+        },
+      );
       return true;
     } on Object {
       state = const SetupState.failed(SetupFailure.download);
       return false;
+    } finally {
+      stallTimer.cancel();
     }
   }
 
@@ -168,11 +207,13 @@ class SetupViewModel extends _$SetupViewModel {
     final prefs = await SharedPreferences.getInstance();
     if (hash != Env.modelSha256) {
       await prefs.remove(verifiedShaKey);
+      await prefs.remove(downloadedPercentKey);
       await _installer.uninstall(Env.modelFileName);
       state = const SetupState.failed(SetupFailure.hashMismatch);
       return;
     }
     await prefs.setString(verifiedShaKey, hash);
+    await prefs.remove(downloadedPercentKey);
     await _activate(const SetupState.installed());
   }
 }

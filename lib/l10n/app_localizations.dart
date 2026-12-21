@@ -562,11 +562,11 @@ abstract class AppLocalizations {
   /// **'Inizia a chattare'**
   String get startChatting;
 
-  /// No description provided for @hasError.
+  /// No description provided for @installStalled.
   ///
   /// In it, this message translates to:
-  /// **'`Controllo non riuscito` | no | no | sì'**
-  String get hasError;
+  /// **'Connessione lenta o assente. Controlla il Wi-Fi: il download continua da solo.'**
+  String get installStalled;
 }
 
 class _AppLocalizationsDelegate

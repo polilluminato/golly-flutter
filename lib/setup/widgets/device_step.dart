@@ -46,7 +46,7 @@ class DeviceStep extends StatelessWidget {
     // RAM first: freeing disk space would not help a device that cannot run the model.
     if (!report.hasEnoughRam) return (l10n.deviceBlockedTitle, l10n.deviceBlockedBody, null);
     if (!report.hasEnoughDisk) {
-      final missing = formatGb(report.requiredDiskMb - (report.freeDiskMb ?? 0));
+      final missing = formatGbUp(report.requiredDiskMb - (report.freeDiskMb ?? 0));
       return (
         l10n.deviceDiskTitle,
         l10n.deviceDiskBody(missing),

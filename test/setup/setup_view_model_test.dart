@@ -12,7 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 const correctHash = '';
 
 class FakeInstaller implements ModelInstaller {
-  FakeInstaller({this.isAlreadyInstalled = false, this.installError});
+  FakeInstaller({this.isAlreadyInstalled = false, this.installError, this.reportedPercent = 100});
+
+  /// Progress reported before installing or failing.
+  int reportedPercent;
   bool isAlreadyInstalled;
   Object? installError;
   int installCalls = 0;
@@ -26,9 +29,9 @@ class FakeInstaller implements ModelInstaller {
   @override
   Future<void> install({required String url, required void Function(int percent) onProgress}) async {
     installCalls++;
+    onProgress(reportedPercent);
     final error = installError;
     if (error != null) throw error;
-    onProgress(100);
     isAlreadyInstalled = true;
   }
 
@@ -39,6 +42,12 @@ class FakeInstaller implements ModelInstaller {
     uninstalled.add(fileName);
     isAlreadyInstalled = false;
   }
+}
+
+/// Env.modelSizeBytes is 0 in tests.
+class SizedSetup extends SetupViewModel {
+  @override
+  int get modelSizeBytes => 4000 * 1024 * 1024;
 }
 
 void main() {
@@ -253,6 +262,37 @@ void main() {
       await viewModel(container).retry();
       expect((current(container) as SetupDeviceChecked).report.hasEnoughDisk, isFalse);
       expect(installer.installCalls, 1);
+    });
+
+    test('retry and relaunch do not ask again for the space of the partial download', () async {
+      SharedPreferences.setMockInitialValues({consentKey: true});
+      installer
+        ..installError = Exception('network')
+        ..reportedPercent = 90;
+      freeDiskMb = 9000;
+      ProviderContainer makeSized() => ProviderContainer.test(
+        overrides: [
+          setupViewModelProvider.overrideWith(SizedSetup.new),
+          modelInstallerProvider.overrideWithValue(installer),
+          deviceCapabilitiesProvider.overrideWith(
+            (_) async => DeviceCapabilities(totalRamMb: ramMb, freeDiskMb: freeDiskMb),
+          ),
+          sha256OfFileProvider.overrideWithValue((path, {onProgress}) async => hashResult),
+        ],
+      );
+      final container = makeSized();
+      await settle(container);
+      await viewModel(container).startDownload();
+      freeDiskMb = 5400; // 3600 MB of partial file
+      final relaunched = await settle(makeSized());
+      expect((relaunched as SetupDeviceChecked).report.canRun, isTrue);
+      hashResult = 'bad';
+      installer.installError = null;
+      await viewModel(container).retry();
+      expect(current(container), const SetupState.failed(SetupFailure.hashMismatch));
+      // The damaged file is gone: the full space is needed again.
+      final afterMismatch = await settle(makeSized());
+      expect((afterMismatch as SetupDeviceChecked).report.canRun, isFalse);
     });
 
     test('a hash mismatch uninstalls and fails, then retry downloads again', () async {

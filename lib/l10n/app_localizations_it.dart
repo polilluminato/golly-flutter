@@ -282,5 +282,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get startChatting => 'Inizia a chattare';
 
   @override
-  String get hasError => '`Controllo non riuscito` | no | no | sì';
+  String get installStalled =>
+      'Connessione lenta o assente. Controlla il Wi-Fi: il download continua da solo.';
 }

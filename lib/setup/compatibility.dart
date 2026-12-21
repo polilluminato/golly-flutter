@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../app/env.dart';
@@ -23,14 +25,16 @@ abstract class DeviceReport with _$DeviceReport {
   bool get canRun => hasEnoughRam && hasEnoughDisk;
 }
 
-/// Free disk only matters before the download: an installed model requires none.
+/// Free disk only matters before the download: an installed model requires none,
+/// and [downloadedMb] of a partial file already took their space.
 DeviceReport reportDevice({
   required DeviceCapabilities caps,
   required bool isAndroid,
   required bool isModelInstalled,
+  int downloadedMb = 0,
 }) => DeviceReport(
   totalRamMb: caps.totalRamMb,
   requiredRamMb: isAndroid ? Env.minRamMbAndroid : Env.minRamMbDesktop,
   freeDiskMb: caps.freeDiskMb,
-  requiredDiskMb: isModelInstalled ? 0 : Env.minFreeDiskMb,
+  requiredDiskMb: isModelInstalled ? 0 : math.max(0, Env.minFreeDiskMb - downloadedMb),
 );

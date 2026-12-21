@@ -11,6 +11,7 @@ class InstallStep extends StatelessWidget {
     super.key,
     required this.downloadFraction,
     required this.verifyFraction,
+    this.isStalled = false,
     this.downloadError,
     this.verifyError,
     required this.onRetry,
@@ -20,6 +21,9 @@ class InstallStep extends StatelessWidget {
 
   /// Null while waiting for the download.
   final double? verifyFraction;
+
+  /// The download has made no progress for a while.
+  final bool isStalled;
   final String? downloadError;
   final String? verifyError;
   final VoidCallback onRetry;
@@ -48,6 +52,7 @@ class InstallStep extends StatelessWidget {
       action: FilledButton(onPressed: _isFinished ? onFinish : null, child: Text(l10n.startChatting)),
       children: [
         _row(l10n, l10n.installDownload, downloadFraction, downloadError),
+        if (isStalled) Semantics(liveRegion: true, child: Text(l10n.installStalled)),
         _row(l10n, l10n.installVerify, verifyFraction, verifyError),
       ],
     );

@@ -158,5 +158,5 @@
   },
   "installWaiting": "In attesa",
   "startChatting": "Inizia a chattare",
-  "hasError": "`Controllo non riuscito` | no | no | sì"
+  "installStalled": "Connessione lenta o assente. Controlla il Wi-Fi: il download continua da solo."
 }

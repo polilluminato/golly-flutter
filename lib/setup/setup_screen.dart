@@ -44,7 +44,8 @@ class SetupScreen extends ConsumerWidget {
         WelcomeStep(isConsentGiven: isConsentGiven, onAccepted: viewModel.acceptConsent),
       SetupCheckingDevice() => _deviceStep(viewModel),
       SetupDeviceChecked(:final report) => _deviceStep(viewModel, report: report),
-      SetupDownloading(:final percent) => _installStep(viewModel, download: percent / 100),
+      SetupDownloading(:final percent, :final isStalled) =>
+        _installStep(viewModel, download: percent / 100, isStalled: isStalled),
       // Only SetupInstalled reaches 1: at the end of the hash the model still has to be activated.
       SetupVerifying(:final fraction) => _installStep(viewModel, download: 1, verify: math.min(fraction, 0.99)),
       SetupInstalled() => _installStep(viewModel, download: 1, verify: 1),
@@ -68,11 +69,13 @@ class SetupScreen extends ConsumerWidget {
     SetupViewModel viewModel, {
     required double download,
     double? verify,
+    bool isStalled = false,
     String? downloadError,
     String? verifyError,
   }) => InstallStep(
     downloadFraction: download,
     verifyFraction: verify,
+    isStalled: isStalled,
     downloadError: downloadError,
     verifyError: verifyError,
     onRetry: viewModel.retry,

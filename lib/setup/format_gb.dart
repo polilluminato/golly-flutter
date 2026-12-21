@@ -6,3 +6,6 @@ String formatGb(int mb) => _oneDecimal.format(mb / 1024);
 
 /// Decimal GB, the unit used by download pages and data plans.
 String formatFileSizeGb(int bytes) => _oneDecimal.format(bytes / 1e9);
+
+/// For space still to free: rounded up, so freeing it is always enough.
+String formatGbUp(int mb) => _oneDecimal.format((mb / 1024 * 10).ceil() / 10);

@@ -9,5 +9,6 @@ void main() {
     expect(Env.maxTokens, 8192);
     expect(Env.maxImagesPerChat, 4);
     expect(Env.isFloat32Forced, isFalse);
+    expect(Env.modelSizeBytes, 0);
   });
 }

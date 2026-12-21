@@ -32,3 +32,33 @@ CompatibilityResult checkCompatibility({
   ];
   return issues.isEmpty ? const CompatibilityResult.compatible() : CompatibilityResult.incompatible(issues);
 }
+
+/// What the device has against what the model needs. [freeDiskMb] is null when it cannot be read.
+@freezed
+abstract class DeviceReport with _$DeviceReport {
+  const DeviceReport._();
+  const factory DeviceReport({
+    required int totalRamMb,
+    required int requiredRamMb,
+    required int? freeDiskMb,
+    required int requiredDiskMb,
+  }) = _DeviceReport;
+
+  bool get hasEnoughRam => totalRamMb >= requiredRamMb;
+
+  /// Unknown free disk does not block.
+  bool get hasEnoughDisk => (freeDiskMb ?? requiredDiskMb) >= requiredDiskMb;
+  bool get canRun => hasEnoughRam && hasEnoughDisk;
+}
+
+/// Free disk only matters before the download: an installed model requires none.
+DeviceReport reportDevice({
+  required DeviceCapabilities caps,
+  required bool isAndroid,
+  required bool isModelInstalled,
+}) => DeviceReport(
+  totalRamMb: caps.totalRamMb,
+  requiredRamMb: isAndroid ? Env.minRamMbAndroid : Env.minRamMbDesktop,
+  freeDiskMb: caps.freeDiskMb,
+  requiredDiskMb: isModelInstalled ? 0 : Env.minFreeDiskMb,
+);

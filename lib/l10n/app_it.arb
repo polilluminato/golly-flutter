@@ -54,15 +54,9 @@
   "titleLabel": "Titolo",
   "deleteConfirmTitle": "Eliminare la conversazione?",
   "deleteConfirmBody": "Messaggi e immagini verranno cancellati.",
-  "modelLoading": "Caricamento del modello…",
-  "modelLoadFailed": "Impossibile caricare il modello: {error}",
-  "@modelLoadFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "modelWakingTitle": "Golly si sta svegliando…",
+  "modelWakingBody": "Ancora un momento e potrai scrivergli.",
+  "modelLoadFailed": "Golly non riesce a svegliarsi. Riprova, o chiedi aiuto a un adulto.",
   "cpuBanner": "La GPU non è disponibile: il modello usa la CPU e le risposte saranno più lente.",
   "messageHint": "Scrivi un messaggio…",
   "send": "Invia",

@@ -214,17 +214,23 @@ abstract class AppLocalizations {
   /// **'Messaggi e immagini verranno cancellati.'**
   String get deleteConfirmBody;
 
-  /// No description provided for @modelLoading.
+  /// No description provided for @modelWakingTitle.
   ///
   /// In it, this message translates to:
-  /// **'Caricamento del modello…'**
-  String get modelLoading;
+  /// **'Golly si sta svegliando…'**
+  String get modelWakingTitle;
+
+  /// No description provided for @modelWakingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora un momento e potrai scrivergli.'**
+  String get modelWakingBody;
 
   /// No description provided for @modelLoadFailed.
   ///
   /// In it, this message translates to:
-  /// **'Impossibile caricare il modello: {error}'**
-  String modelLoadFailed(String error);
+  /// **'Golly non riesce a svegliarsi. Riprova, o chiedi aiuto a un adulto.'**
+  String get modelLoadFailed;
 
   /// No description provided for @cpuBanner.
   ///

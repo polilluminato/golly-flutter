@@ -82,12 +82,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get deleteConfirmBody => 'Messaggi e immagini verranno cancellati.';
 
   @override
-  String get modelLoading => 'Caricamento del modello…';
+  String get modelWakingTitle => 'Golly si sta svegliando…';
 
   @override
-  String modelLoadFailed(String error) {
-    return 'Impossibile caricare il modello: $error';
-  }
+  String get modelWakingBody => 'Ancora un momento e potrai scrivergli.';
+
+  @override
+  String get modelLoadFailed =>
+      'Golly non riesce a svegliarsi. Riprova, o chiedi aiuto a un adulto.';
 
   @override
   String get cpuBanner =>

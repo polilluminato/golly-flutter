@@ -66,6 +66,12 @@ void main() {
   testWidgets('model load failure offers retry', (tester) async {
     await pumpChat(tester, conversation: idle, llm: const LlmState.failed('oom'));
     expect(find.widgetWithText(FilledButton, 'Riprova'), findsOneWidget);
+    expect(find.text('oom'), findsOneWidget);
+  });
+
+  testWidgets('while the model loads, Golly wakes up', (tester) async {
+    await pumpChat(tester, conversation: idle, llm: const LlmState.loading());
+    expect(find.text('Golly si sta svegliando…'), findsOneWidget);
   });
 
   testWidgets('embedded chat (wide) still guards leaving while generating', (tester) async {

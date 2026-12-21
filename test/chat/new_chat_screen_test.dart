@@ -71,11 +71,19 @@ void main() {
     expect(sendAction(tester), isNotNull);
   });
 
-  testWidgets('send disabled while model not ready', (tester) async {
+  testWidgets('while loading, Golly wakes up and the field is disabled', (tester) async {
     await pumpNewChat(tester, llm: const LlmState.loading());
-    await tester.enterText(find.byType(TextField), 'ciao');
-    await tester.pump();
+    expect(find.text('Golly si sta svegliando…'), findsOneWidget);
+    expect(find.text('Di cosa vuoi parlare?'), findsNothing);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
     expect(sendAction(tester), isNull);
+  });
+
+  testWidgets('load failure offers retry', (tester) async {
+    await pumpNewChat(tester, llm: const LlmState.failed('oom'));
+    expect(find.widgetWithText(FilledButton, 'Riprova'), findsOneWidget);
+    expect(find.text('oom'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('send disabled while another chat generates', (tester) async {

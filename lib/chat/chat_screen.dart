@@ -13,6 +13,7 @@ import 'widgets/confirm_delete.dart';
 import 'widgets/cpu_banner.dart';
 import 'widgets/leave_generation_guard.dart';
 import 'widgets/message_bubble.dart';
+import 'widgets/model_wait.dart';
 
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key, required this.conversationId, this.isEmbedded = false});
@@ -62,11 +63,8 @@ class _ChatBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final conversation = this.conversation;
     return switch (ref.watch(llmViewModelProvider)) {
-      LlmLoading() => _Centered(children: [const CircularProgressIndicator(), Text(l10n.modelLoading)]),
-      LlmFailed(:final message) => _Centered(children: [
-        Text(l10n.modelLoadFailed(message), textAlign: TextAlign.center),
-        FilledButton(onPressed: () => ref.read(llmViewModelProvider.notifier).retry(), child: Text(l10n.retry)),
-      ]),
+      LlmLoading() => const _Centered(children: [GollyWaking()]),
+      LlmFailed(:final message) => _Centered(children: [ModelLoadFailed(message: message)]),
       LlmReady(:final info) when conversation != null => Column(children: [
         if (!info.isGpu) const CpuBanner(),
         Expanded(child: _MessageList(state: conversation)),
@@ -100,7 +98,7 @@ class _Centered extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(mainAxisSize: MainAxisSize.min, spacing: 16, children: children),
     ),

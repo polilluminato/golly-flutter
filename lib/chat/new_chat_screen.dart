@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/golly_mascot.dart';
 import '../data/providers/database_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../llm/llm_view_model.dart';
@@ -9,6 +10,7 @@ import '../routing/app_router.dart';
 import 'active_generation.dart';
 import 'conversation_title.dart';
 import 'conversation_view_model.dart';
+import 'widgets/model_wait.dart';
 
 /// Starts a conversation from its first message.
 class NewChatScreen extends ConsumerStatefulWidget {
@@ -68,46 +70,67 @@ class _NewChatScreenState extends ConsumerState<NewChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final canStart = ref.watch(llmViewModelProvider) is LlmReady && ref.watch(activeGenerationProvider) == null;
+    final llm = ref.watch(llmViewModelProvider);
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(mainAxisSize: MainAxisSize.min, spacing: 24, children: [
-              // Decorative: the greeting below says the same to a screen reader.
-              Image.asset('assets/mascotte/golly.png', height: 160, excludeFromSemantics: true),
-              Text(l10n.newChatGreeting, style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                  child: Column(children: [
-                    TextField(
-                      controller: _controller,
-                      minLines: 3,
-                      maxLines: 8,
-                      decoration: InputDecoration(hintText: l10n.messageHint, border: InputBorder.none),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: ValueListenableBuilder<TextEditingValue>(
-                        valueListenable: _controller,
-                        builder: (context, value, _) => IconButton.filled(
-                          tooltip: l10n.send,
-                          icon: const Icon(Icons.arrow_upward),
-                          onPressed: canStart && value.text.trim().isNotEmpty ? _start : null,
-                        ),
-                      ),
-                    ),
-                  ]),
-                ),
-              ),
-            ]),
+            child: switch (llm) {
+              LlmFailed(:final message) => ModelLoadFailed(message: message),
+              LlmLoading() || LlmReady() => Column(mainAxisSize: MainAxisSize.min, spacing: 24, children: [
+                if (llm is LlmReady) const _Greeting() else const GollyWaking(),
+                _messageCard(isReady: llm is LlmReady),
+              ]),
+            },
           ),
         ),
       ),
     );
   }
+
+  Widget _messageCard({required bool isReady}) {
+    final l10n = AppLocalizations.of(context);
+    final canStart = isReady && ref.watch(activeGenerationProvider) == null;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: Column(children: [
+          TextField(
+            controller: _controller,
+            enabled: isReady,
+            minLines: 3,
+            maxLines: 8,
+            decoration: InputDecoration(hintText: l10n.messageHint, border: InputBorder.none),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _controller,
+              builder: (context, value, _) => IconButton.filled(
+                tooltip: l10n.send,
+                icon: const Icon(Icons.arrow_upward),
+                onPressed: canStart && value.text.trim().isNotEmpty ? _start : null,
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _Greeting extends StatelessWidget {
+  const _Greeting();
+
+  @override
+  Widget build(BuildContext context) => Column(spacing: 24, children: [
+    const GollyMascot(height: 160),
+    Text(
+      AppLocalizations.of(context).newChatGreeting,
+      style: Theme.of(context).textTheme.headlineMedium,
+      textAlign: TextAlign.center,
+    ),
+  ]);
 }

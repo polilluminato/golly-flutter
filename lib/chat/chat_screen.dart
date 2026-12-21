@@ -63,8 +63,8 @@ class _ChatBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final conversation = this.conversation;
     return switch (ref.watch(llmViewModelProvider)) {
-      LlmLoading() => const _Centered(children: [GollyWaking()]),
-      LlmFailed(:final message) => _Centered(children: [ModelLoadFailed(message: message)]),
+      LlmLoading() => const _Centered(child: GollyWaking()),
+      LlmFailed(:final message) => _Centered(child: ModelLoadFailed(message: message)),
       LlmReady(:final info) when conversation != null => Column(children: [
         if (!info.isGpu) const CpuBanner(),
         Expanded(child: _MessageList(state: conversation)),
@@ -72,7 +72,7 @@ class _ChatBody extends ConsumerWidget {
           Text(l10n.generationFailed, style: TextStyle(color: Theme.of(context).colorScheme.error)),
         Composer(conversationId: conversationId, state: conversation),
       ]),
-      LlmReady() => const _Centered(children: [CircularProgressIndicator()]),
+      LlmReady() => const _Centered(child: CircularProgressIndicator()),
     };
   }
 }
@@ -93,14 +93,11 @@ class _MessageList extends StatelessWidget {
 }
 
 class _Centered extends StatelessWidget {
-  const _Centered({required this.children});
-  final List<Widget> children;
+  const _Centered({required this.child});
+  final Widget child;
 
   @override
   Widget build(BuildContext context) => Center(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(mainAxisSize: MainAxisSize.min, spacing: 16, children: children),
-    ),
+    child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: child),
   );
 }

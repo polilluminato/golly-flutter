@@ -96,7 +96,7 @@ final class DeviceCapabilitiesProvider
 }
 
 String _$deviceCapabilitiesHash() =>
-    r'70138ea69370441bca1e145a89686a0e0580e9f8';
+    r'99b8e697bb32bdabb11a6e284897d05903e8bbc2';
 
 @ProviderFor(SetupViewModel)
 final setupViewModelProvider = SetupViewModelProvider._();
@@ -130,7 +130,7 @@ final class SetupViewModelProvider
   }
 }
 
-String _$setupViewModelHash() => r'81457a6f8b0ec37a99ad107b7eddc3b31c9bc9cd';
+String _$setupViewModelHash() => r'f83854982239cddb59d5686676e5915d80e4cde2';
 
 abstract class _$SetupViewModel extends $Notifier<SetupState> {
   SetupState build();

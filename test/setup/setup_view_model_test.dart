@@ -42,11 +42,13 @@ class FakeInstaller implements ModelInstaller {
   }
 }
 
-/// Never finishes, like a download whose app is closed.
-class InterruptedInstaller extends FakeInstaller {
+/// Never finishes: an Android download without a network, or whose app is closed.
+class StuckInstaller extends FakeInstaller {
   final Completer<void> started = Completer<void>();
+  late void Function(int percent) report;
   @override
   Future<void> install({required String url, required void Function(int percent) onProgress}) {
+    report = onProgress;
     started.complete();
     return Completer<void>().future;
   }
@@ -153,7 +155,7 @@ void main() {
     });
 
     test('a download the user started and the app closing interrupted goes on', () async {
-      final interrupted = InterruptedInstaller();
+      final interrupted = StuckInstaller();
       installer = interrupted;
       final first = await makeCheckedContainer();
       unawaited(viewModel(first).startDownload());

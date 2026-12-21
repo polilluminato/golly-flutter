@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -25,6 +24,8 @@ const String consentKey = 'onboarding_consent';
 
 /// SharedPreferences key: URL of the download the user started, until it ends or fails.
 const String startedDownloadKey = 'started_download';
+
+bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
 /// Without progress for this long, the user is told to check the connection.
 const Duration _stallTimeout = Duration(seconds: 30);
@@ -61,7 +62,7 @@ Future<DeviceCapabilities> deviceCapabilities(Ref ref) async {
   final modelPath = await ref.read(modelInstallerProvider).modelPath(Env.modelFileName);
   final caps = await readDeviceCapabilities(p.dirname(modelPath));
   // Desktop starts every download from zero and needs room to copy it: nothing to count there.
-  if (defaultTargetPlatform != TargetPlatform.android) return caps;
+  if (!_isAndroid) return caps;
   return caps.copyWith(downloadedMb: await readDownloadedMb(modelPath: modelPath, partialDir: partialDir));
 }
 
@@ -148,7 +149,7 @@ class SetupViewModel extends _$SetupViewModel {
     try {
       final isInstalled = await _installer.isInstalled(Env.modelFileName);
       final caps = await ref.refresh(deviceCapabilitiesProvider.future);
-      final report = reportDevice(caps: caps, isAndroid: Platform.isAndroid, isModelInstalled: isInstalled);
+      final report = reportDevice(caps: caps, isAndroid: _isAndroid, isModelInstalled: isInstalled);
       failure = SetupFailure.unexpected;
       if (!report.canRun || (!isInstalled && !isDownloadConfirmed)) {
         state = SetupState.deviceChecked(report);

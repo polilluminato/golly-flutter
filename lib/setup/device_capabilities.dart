@@ -30,12 +30,12 @@ Future<DeviceCapabilities> readDeviceCapabilities(String modelDirPath) async {
 /// Size of a finished but not yet installed model, or of the largest partial download in [partialDir].
 /// Not their sum: a forced stop leaves partial files that the next download does not reuse.
 Future<int> readDownloadedMb({required String modelPath, required Directory partialDir}) async {
-  final model = File(modelPath);
-  var bytes = await model.exists() ? await model.length() : 0;
+  // stat(), not length(): a file can be missing or vanish meanwhile, its size is then -1.
+  var bytes = math.max(0, (await File(modelPath).stat()).size);
   await for (final entry in partialDir.list()) {
     // background_downloader's temp files: resumed, or deleted by flutter_edge_ai before a fresh start.
     final isPartial = p.basename(entry.path).startsWith('com.bbflight.background_downloader');
-    if (entry is File && isPartial) bytes = math.max(bytes, await entry.length());
+    if (entry is File && isPartial) bytes = math.max(bytes, (await entry.stat()).size);
   }
   return bytes ~/ _bytesPerMb;
 }

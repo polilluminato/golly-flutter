@@ -92,5 +92,49 @@
   "selectConversation": "Seleziona una conversazione",
   "navNewChat": "Nuova chat",
   "settingsTitle": "Impostazioni",
-  "newChatFailed": "Non è stato possibile iniziare la chat. Riprova."
+  "newChatFailed": "Non è stato possibile iniziare la chat. Riprova.",
+  "setupStepOf": "Passo {step} di 3",
+  "@setupStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "setupStepWelcome": "Conosci Golly",
+  "setupStepDevice": "Controllo del dispositivo",
+  "setupStepInstall": "Download del modello",
+  "setupStepDone": "{name}, completato",
+  "@setupStepDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTitle": "Golly aiuta tuo figlio a imparare",
+  "welcomeBody": "È un assistente per bambini che funziona sul tuo dispositivo. Dopo il download non usa internet e le chat restano qui.",
+  "modelInfoTitle": "Il modello IA",
+  "modelInfoBody": "Golly usa Gemma 4, un modello di intelligenza artificiale di Google. Viene scaricato una volta da Hugging Face e poi funziona solo su questo dispositivo. Può sbagliare: controlla le risposte importanti.",
+  "modelInfoFile": "File: {name}",
+  "@modelInfoFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelInfoSize": "Dimensione: {size} GB",
+  "@modelInfoSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "instructionsTitle": "Le istruzioni date a Golly",
+  "instructionsBody": "Golly le riceve all'inizio di ogni chat. Sono queste, parola per parola:",
+  "consentLabel": "Sono un adulto. So che Golly può sbagliare e resterò vicino a chi lo usa.",
+  "next": "Avanti",
+  "close": "Chiudi"
 }

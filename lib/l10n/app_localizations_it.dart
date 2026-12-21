@@ -164,4 +164,64 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get newChatFailed =>
       'Non è stato possibile iniziare la chat. Riprova.';
+
+  @override
+  String setupStepOf(int step) {
+    return 'Passo $step di 3';
+  }
+
+  @override
+  String get setupStepWelcome => 'Conosci Golly';
+
+  @override
+  String get setupStepDevice => 'Controllo del dispositivo';
+
+  @override
+  String get setupStepInstall => 'Download del modello';
+
+  @override
+  String setupStepDone(String name) {
+    return '$name, completato';
+  }
+
+  @override
+  String get welcomeTitle => 'Golly aiuta tuo figlio a imparare';
+
+  @override
+  String get welcomeBody =>
+      'È un assistente per bambini che funziona sul tuo dispositivo. Dopo il download non usa internet e le chat restano qui.';
+
+  @override
+  String get modelInfoTitle => 'Il modello IA';
+
+  @override
+  String get modelInfoBody =>
+      'Golly usa Gemma 4, un modello di intelligenza artificiale di Google. Viene scaricato una volta da Hugging Face e poi funziona solo su questo dispositivo. Può sbagliare: controlla le risposte importanti.';
+
+  @override
+  String modelInfoFile(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String modelInfoSize(String size) {
+    return 'Dimensione: $size GB';
+  }
+
+  @override
+  String get instructionsTitle => 'Le istruzioni date a Golly';
+
+  @override
+  String get instructionsBody =>
+      'Golly le riceve all\'inizio di ogni chat. Sono queste, parola per parola:';
+
+  @override
+  String get consentLabel =>
+      'Sono un adulto. So che Golly può sbagliare e resterò vicino a chi lo usa.';
+
+  @override
+  String get next => 'Avanti';
+
+  @override
+  String get close => 'Chiudi';
 }

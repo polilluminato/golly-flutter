@@ -25,3 +25,20 @@ Future<void> settle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
+
+/// Window sizes and text scales every onboarding step must fit in without overflow.
+const List<(Size, double)> onboardingWindows = [
+  (Size(400, 800), 1),
+  (Size(1000, 800), 1),
+  (Size(700, 360), 1),
+  (Size(360, 640), 2),
+];
+
+/// Resizes the test window; restored at the end of the test.
+void setWindow(WidgetTester tester, Size size, {double textScale = 1}) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}

@@ -363,6 +363,102 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non è stato possibile iniziare la chat. Riprova.'**
   String get newChatFailed;
+
+  /// No description provided for @setupStepOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Passo {step} di 3'**
+  String setupStepOf(int step);
+
+  /// No description provided for @setupStepWelcome.
+  ///
+  /// In it, this message translates to:
+  /// **'Conosci Golly'**
+  String get setupStepWelcome;
+
+  /// No description provided for @setupStepDevice.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo del dispositivo'**
+  String get setupStepDevice;
+
+  /// No description provided for @setupStepInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Download del modello'**
+  String get setupStepInstall;
+
+  /// No description provided for @setupStepDone.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}, completato'**
+  String setupStepDone(String name);
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly aiuta tuo figlio a imparare'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In it, this message translates to:
+  /// **'È un assistente per bambini che funziona sul tuo dispositivo. Dopo il download non usa internet e le chat restano qui.'**
+  String get welcomeBody;
+
+  /// No description provided for @modelInfoTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il modello IA'**
+  String get modelInfoTitle;
+
+  /// No description provided for @modelInfoBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly usa Gemma 4, un modello di intelligenza artificiale di Google. Viene scaricato una volta da Hugging Face e poi funziona solo su questo dispositivo. Può sbagliare: controlla le risposte importanti.'**
+  String get modelInfoBody;
+
+  /// No description provided for @modelInfoFile.
+  ///
+  /// In it, this message translates to:
+  /// **'File: {name}'**
+  String modelInfoFile(String name);
+
+  /// No description provided for @modelInfoSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimensione: {size} GB'**
+  String modelInfoSize(String size);
+
+  /// No description provided for @instructionsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Le istruzioni date a Golly'**
+  String get instructionsTitle;
+
+  /// No description provided for @instructionsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly le riceve all\'inizio di ogni chat. Sono queste, parola per parola:'**
+  String get instructionsBody;
+
+  /// No description provided for @consentLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Sono un adulto. So che Golly può sbagliare e resterò vicino a chi lo usa.'**
+  String get consentLabel;
+
+  /// No description provided for @next.
+  ///
+  /// In it, this message translates to:
+  /// **'Avanti'**
+  String get next;
+
+  /// No description provided for @close.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

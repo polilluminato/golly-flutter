@@ -38,17 +38,19 @@ class InstallStep extends StatelessWidget {
     return verifyFraction == null ? GollyMotion.float : GollyMotion.scan;
   }
 
+  String _title(AppLocalizations l10n) {
+    if (_hasError) return l10n.installErrorTitle;
+    if (_isFinished) return l10n.installDoneTitle;
+    return verifyFraction == null ? l10n.installTitle : l10n.installVerifyingTitle;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SetupLayout(
       step: 3,
       motion: _motion,
-      title: _isFinished
-          ? l10n.installDoneTitle
-          : verifyFraction == null
-          ? l10n.installTitle
-          : l10n.installVerifyingTitle,
+      title: _title(l10n),
       action: FilledButton(onPressed: _isFinished ? onFinish : null, child: Text(l10n.startChatting)),
       children: [
         _row(l10n, l10n.installDownload, downloadFraction, downloadError),

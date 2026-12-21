@@ -9,6 +9,8 @@ void main() {
     expect(formatGbUp(2048), '2,0');
   });
 
+  test('available space is never rounded up', () => expect(formatGbDown(8190), '7,9'));
+
   test('file size in decimal GB', () {
     expect(formatFileSizeGb(2481831936), '2,5');
     expect(formatFileSizeGb(3486040064), '3,5');

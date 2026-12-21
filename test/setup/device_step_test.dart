@@ -51,6 +51,11 @@ void main() {
     expect(calls, ['recheck']);
   });
 
+  testWidgets('just below the threshold the row does not read as enough', (tester) async {
+    await pumpDevice(tester, report(disk: 8190));
+    expect(find.text('7,9 GB, ne servono 8,0'), findsOneWidget);
+  });
+
   testWidgets('low RAM and disk only shows the RAM block', (tester) async {
     await pumpDevice(tester, report(ram: 4000, disk: 6144));
     expect(find.text('Golly non può funzionare su questo dispositivo'), findsOneWidget);
@@ -89,7 +94,7 @@ void main() {
       setWindow(tester, size, textScale: textScale);
       await pumpDevice(tester, report());
       expect(tester.takeException(), isNull);
-      expect(find.text('Scarica il modello').hitTestable(), findsOneWidget);
+      await expectReachable(tester, find.text('Scarica il modello'));
     });
   }
 }

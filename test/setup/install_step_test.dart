@@ -53,6 +53,7 @@ void main() {
   testWidgets('finished: both ticked and the chat can start', (tester) async {
     await pumpInstall(tester, verify: 1);
     expect(find.text('Golly è pronto'), findsOneWidget);
+    expect(tester.getSemantics(find.text('Golly è pronto')), isSemantics(isLiveRegion: true));
     expect(done(tester), [true, true]);
     expect(motion(tester), GollyMotion.still);
     await tester.tap(find.text('Inizia a chattare'));
@@ -69,6 +70,7 @@ void main() {
       );
       final row = find.byType(CheckRow).at(index);
       expect(find.descendant(of: row, matching: find.text('x')), findsOneWidget);
+      expect(find.text('Golly non è ancora pronto'), findsOneWidget);
       expect(motion(tester), GollyMotion.still);
       expect(start(tester), isNull);
       await tester.tap(find.descendant(of: row, matching: find.text('Riprova')));
@@ -81,7 +83,7 @@ void main() {
       setWindow(tester, size, textScale: textScale);
       await pumpInstall(tester, verify: 1);
       expect(tester.takeException(), isNull);
-      expect(find.text('Inizia a chattare').hitTestable(), findsOneWidget);
+      await expectReachable(tester, find.text('Inizia a chattare'));
     });
   }
 }

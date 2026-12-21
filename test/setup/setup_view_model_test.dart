@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:async';
 
+import 'package:golly/app/env.dart';
 import 'package:golly/setup/device_capabilities.dart';
 import 'package:golly/setup/model_installer.dart';
 import 'package:golly/setup/setup_view_model.dart';
@@ -41,6 +42,16 @@ class FakeInstaller implements ModelInstaller {
   }
 }
 
+/// Never finishes, like a download whose app is closed.
+class InterruptedInstaller extends FakeInstaller {
+  final Completer<void> started = Completer<void>();
+  @override
+  Future<void> install({required String url, required void Function(int percent) onProgress}) {
+    started.complete();
+    return Completer<void>().future;
+  }
+}
+
 void main() {
   late FakeInstaller installer;
   late String hashResult;
@@ -48,6 +59,7 @@ void main() {
   late int ramMb;
   late int freeDiskMb;
   late int downloadedMb;
+  late int capsReads;
   Object? hashError;
   Object? capsError;
 
@@ -55,6 +67,7 @@ void main() {
     overrides: [
       modelInstallerProvider.overrideWithValue(installer),
       deviceCapabilitiesProvider.overrideWith((ref) async {
+        capsReads++;
         final error = capsError;
         if (error != null) throw error;
         return DeviceCapabilities(totalRamMb: ramMb, freeDiskMb: freeDiskMb, downloadedMb: downloadedMb);
@@ -102,6 +115,7 @@ void main() {
     ramMb = 16000;
     freeDiskMb = 50000;
     downloadedMb = 0;
+    capsReads = 0;
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -135,6 +149,31 @@ void main() {
       SharedPreferences.setMockInitialValues({consentKey: true});
       expect(await settle(makeContainer()), const SetupState.installed());
       expect(hashCalls, 1);
+      expect(installer.installCalls, 0);
+    });
+
+    test('a download the user started and the app closing interrupted goes on', () async {
+      final interrupted = InterruptedInstaller();
+      installer = interrupted;
+      final first = await makeCheckedContainer();
+      unawaited(viewModel(first).startDownload());
+      await interrupted.started.future;
+      first.dispose();
+      installer = FakeInstaller();
+      expect(await settle(makeContainer()), const SetupState.installed());
+      expect(installer.installCalls, 1);
+    });
+
+    test('an interrupted download does not go on without enough disk', () async {
+      freeDiskMb = 1000;
+      SharedPreferences.setMockInitialValues({consentKey: true, startedDownloadKey: Env.modelUrl});
+      expect(await settle(makeContainer()), isA<SetupDeviceChecked>());
+      expect(installer.installCalls, 0);
+    });
+
+    test('an interrupted download of another model does not start this one', () async {
+      SharedPreferences.setMockInitialValues({consentKey: true, startedDownloadKey: 'https://other/model'});
+      expect(await settle(makeContainer()), isA<SetupDeviceChecked>());
       expect(installer.installCalls, 0);
     });
 
@@ -196,6 +235,14 @@ void main() {
       expect((current(container) as SetupDeviceChecked).report.canRun, isTrue);
     });
 
+    test('a double tap on recheck checks once', () async {
+      freeDiskMb = 1000;
+      final container = await makeCheckedContainer();
+      final before = capsReads;
+      await Future.wait([viewModel(container).recheckDevice(), viewModel(container).recheckDevice()]);
+      expect(capsReads, before + 1);
+    });
+
     test('a device that cannot run the model never downloads', () async {
       ramMb = 4000;
       final container = await makeCheckedContainer();
@@ -241,6 +288,8 @@ void main() {
       await viewModel(container).startDownload();
       expect(current(container), const SetupState.failed(SetupFailure.download));
       expect((await SharedPreferences.getInstance()).getString(verifiedShaKey), isNull);
+      // The next launch must ask again, not retry on its own.
+      expect((await SharedPreferences.getInstance()).getString(startedDownloadKey), isNull);
       installer.installError = null;
       await viewModel(container).retry();
       expect(current(container), const SetupState.installed());
@@ -274,6 +323,7 @@ void main() {
       await viewModel(container).startDownload();
       expect(current(container), const SetupState.failed(SetupFailure.hashMismatch));
       expect(installer.uninstalled, isNotEmpty);
+      expect((await SharedPreferences.getInstance()).getString(startedDownloadKey), isNull);
       expect((await SharedPreferences.getInstance()).getString(verifiedShaKey), isNull);
       hashResult = correctHash;
       await viewModel(container).retry();

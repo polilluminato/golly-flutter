@@ -13,11 +13,17 @@ part of 'setup_view_model.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$SetupState {
+mixin _$SetupState implements DiagnosticableTreeMixin {
 
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -29,7 +35,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState()';
 }
 
@@ -217,7 +223,7 @@ return ready();case _:
 /// @nodoc
 
 
-class SetupStarting implements SetupState {
+class SetupStarting with DiagnosticableTreeMixin implements SetupState {
   const SetupStarting();
   
 
@@ -225,6 +231,12 @@ class SetupStarting implements SetupState {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.starting'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -236,7 +248,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.starting()';
 }
 
@@ -249,7 +261,7 @@ String toString() {
 /// @nodoc
 
 
-class SetupWelcome implements SetupState {
+class SetupWelcome with DiagnosticableTreeMixin implements SetupState {
   const SetupWelcome({required this.isConsentGiven});
   
 
@@ -262,6 +274,12 @@ class SetupWelcome implements SetupState {
 $SetupWelcomeCopyWith<SetupWelcome> get copyWith => _$SetupWelcomeCopyWithImpl<SetupWelcome>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.welcome'))
+    ..add(DiagnosticsProperty('isConsentGiven', isConsentGiven));
+}
 
 @override
 bool operator ==(Object other) {
@@ -275,7 +293,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.welcome(isConsentGiven: $isConsentGiven)';
 }
 
@@ -317,7 +335,7 @@ as bool,
 /// @nodoc
 
 
-class SetupCheckingDevice implements SetupState {
+class SetupCheckingDevice with DiagnosticableTreeMixin implements SetupState {
   const SetupCheckingDevice();
   
 
@@ -325,6 +343,12 @@ class SetupCheckingDevice implements SetupState {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.checkingDevice'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -336,7 +360,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.checkingDevice()';
 }
 
@@ -349,7 +373,7 @@ String toString() {
 /// @nodoc
 
 
-class SetupDeviceChecked implements SetupState {
+class SetupDeviceChecked with DiagnosticableTreeMixin implements SetupState {
   const SetupDeviceChecked(this.report);
   
 
@@ -362,6 +386,12 @@ class SetupDeviceChecked implements SetupState {
 $SetupDeviceCheckedCopyWith<SetupDeviceChecked> get copyWith => _$SetupDeviceCheckedCopyWithImpl<SetupDeviceChecked>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.deviceChecked'))
+    ..add(DiagnosticsProperty('report', report));
+}
 
 @override
 bool operator ==(Object other) {
@@ -375,7 +405,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.deviceChecked(report: $report)';
 }
 
@@ -426,7 +456,7 @@ $DeviceReportCopyWith<$Res> get report {
 /// @nodoc
 
 
-class SetupDownloading implements SetupState {
+class SetupDownloading with DiagnosticableTreeMixin implements SetupState {
   const SetupDownloading(this.percent, {this.isStalled = false});
   
 
@@ -440,6 +470,12 @@ class SetupDownloading implements SetupState {
 $SetupDownloadingCopyWith<SetupDownloading> get copyWith => _$SetupDownloadingCopyWithImpl<SetupDownloading>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.downloading'))
+    ..add(DiagnosticsProperty('percent', percent))..add(DiagnosticsProperty('isStalled', isStalled));
+}
 
 @override
 bool operator ==(Object other) {
@@ -453,7 +489,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.downloading(percent: $percent, isStalled: $isStalled)';
 }
 
@@ -496,7 +532,7 @@ as bool,
 /// @nodoc
 
 
-class SetupVerifying implements SetupState {
+class SetupVerifying with DiagnosticableTreeMixin implements SetupState {
   const SetupVerifying(this.fraction);
   
 
@@ -509,6 +545,12 @@ class SetupVerifying implements SetupState {
 $SetupVerifyingCopyWith<SetupVerifying> get copyWith => _$SetupVerifyingCopyWithImpl<SetupVerifying>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.verifying'))
+    ..add(DiagnosticsProperty('fraction', fraction));
+}
 
 @override
 bool operator ==(Object other) {
@@ -522,7 +564,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.verifying(fraction: $fraction)';
 }
 
@@ -564,7 +606,7 @@ as double,
 /// @nodoc
 
 
-class SetupFailed implements SetupState {
+class SetupFailed with DiagnosticableTreeMixin implements SetupState {
   const SetupFailed(this.reason);
   
 
@@ -577,6 +619,12 @@ class SetupFailed implements SetupState {
 $SetupFailedCopyWith<SetupFailed> get copyWith => _$SetupFailedCopyWithImpl<SetupFailed>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.failed'))
+    ..add(DiagnosticsProperty('reason', reason));
+}
 
 @override
 bool operator ==(Object other) {
@@ -590,7 +638,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.failed(reason: $reason)';
 }
 
@@ -632,7 +680,7 @@ as SetupFailure,
 /// @nodoc
 
 
-class SetupInstalled implements SetupState {
+class SetupInstalled with DiagnosticableTreeMixin implements SetupState {
   const SetupInstalled();
   
 
@@ -640,6 +688,12 @@ class SetupInstalled implements SetupState {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.installed'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -651,7 +705,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.installed()';
 }
 
@@ -664,7 +718,7 @@ String toString() {
 /// @nodoc
 
 
-class SetupReady implements SetupState {
+class SetupReady with DiagnosticableTreeMixin implements SetupState {
   const SetupReady();
   
 
@@ -672,6 +726,12 @@ class SetupReady implements SetupState {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SetupState.ready'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -683,7 +743,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SetupState.ready()';
 }
 

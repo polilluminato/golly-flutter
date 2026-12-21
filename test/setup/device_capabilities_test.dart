@@ -1,7 +1,14 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:golly/data/providers/database_provider.dart';
 import 'package:golly/setup/device_capabilities.dart';
+import 'package:golly/setup/model_installer.dart';
+import 'package:golly/setup/setup_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'setup_view_model_test.dart' show FakeInstaller;
 
 void main() {
   test('parseMemTotalMb reads MemTotal in kB', () {
@@ -16,7 +23,7 @@ void main() {
     expect(parseDfAvailMb('garbage'), isNull);
   });
 
-  test('measures the partial and the finished download, nothing else', () async {
+  test('measures the largest leftover: after a forced stop the older ones are never reused', () async {
     final dir = Directory.systemTemp.createTempSync('model');
     addTearDown(() => dir.deleteSync(recursive: true));
     void write(String name, int mb) => File('${dir.path}/$name').writeAsBytesSync(List.filled(mb * 1024 * 1024, 0));
@@ -25,7 +32,24 @@ void main() {
     write('com.bbflight.background_downloader-123', 2);
     write('app.sqlite', 1);
     expect(await readDownloadedMb(modelPath: modelPath, partialDir: dir), 2);
+    write('com.bbflight.background_downloader456', 1);
+    expect(await readDownloadedMb(modelPath: modelPath, partialDir: dir), 2);
     write('m.litertlm', 3);
-    expect(await readDownloadedMb(modelPath: modelPath, partialDir: dir), 5);
+    expect(await readDownloadedMb(modelPath: modelPath, partialDir: dir), 3);
+  });
+
+  // Refreshed without a listener, as the view model does: the provider is disposed at its first await.
+  test('on Android the capabilities include the partial download', () async {
+    final dir = Directory.systemTemp.createTempSync('support');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    File('${dir.path}/com.bbflight.background_downloader-1').writeAsBytesSync(List.filled(2 * 1024 * 1024, 0));
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final container = ProviderContainer.test(overrides: [
+      modelInstallerProvider.overrideWithValue(FakeInstaller()),
+      appSupportDirProvider.overrideWithValue(dir),
+    ]);
+    final caps = await container.refresh(deviceCapabilitiesProvider.future);
+    expect(caps.downloadedMb, 2);
   });
 }

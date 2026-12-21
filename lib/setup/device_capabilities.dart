@@ -1,5 +1,6 @@
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:ffi/ffi.dart';
@@ -26,14 +27,15 @@ Future<DeviceCapabilities> readDeviceCapabilities(String modelDirPath) async {
   return _readLinux(modelDirPath);
 }
 
-/// Space taken by a finished but not yet installed model, and by partial downloads in [partialDir].
+/// Size of a finished but not yet installed model, or of the largest partial download in [partialDir].
+/// Not their sum: a forced stop leaves partial files that the next download does not reuse.
 Future<int> readDownloadedMb({required String modelPath, required Directory partialDir}) async {
   final model = File(modelPath);
   var bytes = await model.exists() ? await model.length() : 0;
   await for (final entry in partialDir.list()) {
     // background_downloader's temp files: resumed, or deleted by flutter_edge_ai before a fresh start.
     final isPartial = p.basename(entry.path).startsWith('com.bbflight.background_downloader');
-    if (entry is File && isPartial) bytes += await entry.length();
+    if (entry is File && isPartial) bytes = math.max(bytes, await entry.length());
   }
   return bytes ~/ _bytesPerMb;
 }

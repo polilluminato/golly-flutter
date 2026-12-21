@@ -262,6 +262,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get installVerifyingTitle => 'Controllo che sia tutto a posto';
 
   @override
+  String get installErrorTitle => 'Golly non è ancora pronto';
+
+  @override
   String get installDoneTitle => 'Golly è pronto';
 
   @override

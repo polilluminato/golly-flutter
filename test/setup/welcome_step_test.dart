@@ -54,7 +54,8 @@ void main() {
       setWindow(tester, size, textScale: textScale);
       await pumpWelcome(tester);
       expect(tester.takeException(), isNull);
-      expect(find.text('Avanti').hitTestable(), findsOneWidget);
+      await expectReachable(tester, find.textContaining('Sono un adulto'));
+      await expectReachable(tester, find.text('Avanti'));
       expect(find.byType(GollyMascot), findsOneWidget);
     });
   }

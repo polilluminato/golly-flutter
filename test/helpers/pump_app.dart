@@ -32,7 +32,16 @@ const List<(Size, double)> onboardingWindows = [
   (Size(1000, 800), 1),
   (Size(700, 360), 1),
   (Size(360, 640), 2),
+  (Size(568, 320), 2),
+  (Size(700, 360), 2),
 ];
+
+/// Scrolls to [finder] if needed and checks it can be tapped.
+Future<void> expectReachable(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  expect(finder.hitTestable(), findsOneWidget);
+}
 
 /// Resizes the test window; restored at the end of the test.
 void setWindow(WidgetTester tester, Size size, {double textScale = 1}) {

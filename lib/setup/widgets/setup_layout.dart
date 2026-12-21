@@ -9,6 +9,9 @@ import '../../l10n/app_localizations.dart';
 const int _stepCount = 3;
 const double _maxContentWidth = 640;
 
+/// Below this height, divided by the text scale, the actions scroll with the content.
+const double _minFixedActionsHeight = 320;
+
 /// One onboarding step: a single column on phones, a side panel with the named steps on wide windows.
 class SetupLayout extends StatelessWidget {
   const SetupLayout({
@@ -26,10 +29,13 @@ class SetupLayout extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  /// Kept visible with [action], outside the scrolling content.
+  /// Kept visible with [action], outside the scrolling content, unless the window is too short.
   final Widget? aboveAction;
   final Widget? action;
   final GollyMotion motion;
+
+  bool _isShort(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < MediaQuery.textScalerOf(context).scale(_minFixedActionsHeight);
 
   @override
   Widget build(BuildContext context) => Scaffold(body: isWideLayout(context) ? _buildWide(context) : _buildNarrow(context));
@@ -42,11 +48,12 @@ class SetupLayout extends StatelessWidget {
         Expanded(
           child: _content(context, mascot: Center(child: GollyMascot(height: step == _stepCount ? 150 : 96, motion: motion))),
         ),
-        ?aboveAction,
-        ?action,
+        if (!_isShort(context)) ..._actions,
       ]),
     ),
   );
+
+  List<Widget> get _actions => [?aboveAction, ?action];
 
   Widget _buildWide(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     SizedBox(
@@ -62,8 +69,10 @@ class SetupLayout extends StatelessWidget {
               padding: const EdgeInsets.all(32),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [
                 Expanded(child: _content(context)),
-                ?aboveAction,
-                if (action != null) Align(alignment: Alignment.centerRight, child: action),
+                if (!_isShort(context)) ...[
+                  ?aboveAction,
+                  if (action != null) Align(alignment: Alignment.centerRight, child: action),
+                ],
               ]),
             ),
           ),
@@ -75,8 +84,10 @@ class SetupLayout extends StatelessWidget {
   Widget _content(BuildContext context, {Widget? mascot}) => SingleChildScrollView(
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
       ?mascot,
-      Text(title, style: Theme.of(context).textTheme.headlineSmall),
+      // Announced when it changes: it tells the outcome of each step.
+      Semantics(liveRegion: true, child: Text(title, style: Theme.of(context).textTheme.headlineSmall)),
       ...children,
+      if (_isShort(context)) ..._actions,
     ]),
   );
 }

@@ -526,6 +526,12 @@ abstract class AppLocalizations {
   /// **'Controllo che sia tutto a posto'**
   String get installVerifyingTitle;
 
+  /// No description provided for @installErrorTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly non è ancora pronto'**
+  String get installErrorTitle;
+
   /// No description provided for @installDoneTitle.
   ///
   /// In it, this message translates to:

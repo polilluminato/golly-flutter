@@ -61,17 +61,23 @@ class DeviceStep extends StatelessWidget {
 
   List<Widget> _rows(AppLocalizations l10n, DeviceReport report) {
     final freeDiskMb = report.freeDiskMb;
-    final requiredDisk = formatGb(report.requiredDiskMb);
     return [
-      _row(l10n.deviceRam, l10n.deviceValue(formatGb(report.totalRamMb), formatGb(report.requiredRamMb)), report.hasEnoughRam),
+      _row(l10n.deviceRam, _value(l10n, report.totalRamMb, report.requiredRamMb), report.hasEnoughRam),
       if (report.requiredDiskMb > 0)
         _row(
           l10n.deviceDisk,
-          freeDiskMb == null ? l10n.deviceDiskUnknown(requiredDisk) : l10n.deviceValue(formatGb(freeDiskMb), requiredDisk),
+          freeDiskMb == null
+              ? l10n.deviceDiskUnknown(formatGb(report.requiredDiskMb))
+              : _value(l10n, freeDiskMb, report.requiredDiskMb),
           report.hasEnoughDisk,
         ),
     ];
   }
+
+  /// A value below its threshold is rounded away from it: never "8,0 GB, ne servono 8,0".
+  String _value(AppLocalizations l10n, int actualMb, int requiredMb) => actualMb < requiredMb
+      ? l10n.deviceValue(formatGbDown(actualMb), formatGbUp(requiredMb))
+      : l10n.deviceValue(formatGb(actualMb), formatGb(requiredMb));
 
   Widget _row(String label, String value, bool isEnough) =>
       CheckRow(label: label, isDone: isEnough, detail: isEnough ? value : null, error: isEnough ? null : value);

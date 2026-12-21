@@ -47,6 +47,7 @@ Oggi al primo avvio l'app controlla il dispositivo e scarica 2,5-3,5 GB da sola,
 | Consenso mai dato, modello assente | Passo 1 → 2 → 3 → bottone "Inizia a chattare" |
 | Consenso mai dato, modello installato e verificato | Passo 1, poi direttamente la chat |
 | Consenso dato, modello assente (app chiusa prima del download, o modello cambiato) | Passo 2 |
+| Consenso dato, download già avviato dall'utente e interrotto dalla chiusura dell'app | Passo 3: il download prosegue (Android) o riparte (desktop); se ora manca lo spazio, passo 2 |
 | Consenso dato, modello presente ma non verificato | Passo 3, con la spunta del download già accesa; parte la verifica |
 | Consenso dato, modello verificato | Un breve indicatore neutro, poi la chat |
 

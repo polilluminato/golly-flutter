@@ -123,6 +123,25 @@ void main() {
     expect(viewModel.calls, isEmpty);
   });
 
+  testWidgets('system back leaves a running download going', (tester) async {
+    SharedPreferences.setMockInitialValues({consentKey: true});
+    final installer = StuckInstaller();
+    setWindow(tester, const Size(400, 800));
+    await pumpApp(tester, const SetupScreen(), overrides: [
+      modelInstallerProvider.overrideWithValue(installer),
+      deviceCapabilitiesProvider.overrideWith((_) async => const DeviceCapabilities(totalRamMb: 16000, freeDiskMb: 50000)),
+    ]);
+    await settle(tester);
+    await tester.tap(find.text('Scarica il modello'));
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    installer.report(50);
+    await tester.pump();
+    expect(find.text('50%'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 31));
+  });
+
   testWidgets('from the first launch to the chat', (tester) async {
     setWindow(tester, const Size(400, 800));
     SharedPreferences.setMockInitialValues({});

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -21,6 +22,9 @@ const String verifiedShaKey = 'verified_sha256';
 
 /// SharedPreferences key: true once an adult accepted the conditions.
 const String consentKey = 'onboarding_consent';
+
+/// SharedPreferences key: URL of the download the user started, until it ends or fails.
+const String startedDownloadKey = 'started_download';
 
 /// Without progress for this long, the user is told to check the connection.
 const Duration _stallTimeout = Duration(seconds: 30);
@@ -52,11 +56,12 @@ hashing.Sha256OfFile sha256OfFile(Ref ref) => hashing.sha256OfFile;
 
 @riverpod
 Future<DeviceCapabilities> deviceCapabilities(Ref ref) async {
+  // Read before the first await: refreshed without listeners, this provider is disposed there.
+  final partialDir = ref.read(appSupportDirProvider);
   final modelPath = await ref.read(modelInstallerProvider).modelPath(Env.modelFileName);
   final caps = await readDeviceCapabilities(p.dirname(modelPath));
   // Desktop starts every download from zero and needs room to copy it: nothing to count there.
-  if (!Platform.isAndroid) return caps;
-  final partialDir = ref.read(appSupportDirProvider);
+  if (defaultTargetPlatform != TargetPlatform.android) return caps;
   return caps.copyWith(downloadedMb: await readDownloadedMb(modelPath: modelPath, partialDir: partialDir));
 }
 
@@ -89,6 +94,7 @@ class SetupViewModel extends _$SetupViewModel {
   }
 
   Future<void> recheckDevice() async {
+    if (state is! SetupDeviceChecked) return;
     state = const SetupState.checkingDevice();
     await _continue();
   }
@@ -118,8 +124,11 @@ class SetupViewModel extends _$SetupViewModel {
   }
 
   Future<void> _start() async {
+    final bool isDownloadStarted;
     try {
-      final isConsentGiven = (await SharedPreferences.getInstance()).getBool(consentKey) ?? false;
+      final prefs = await SharedPreferences.getInstance();
+      isDownloadStarted = prefs.getString(startedDownloadKey) == Env.modelUrl;
+      final isConsentGiven = prefs.getBool(consentKey) ?? false;
       if (!isConsentGiven) {
         state = const SetupState.welcome(isConsentGiven: false);
         return;
@@ -128,7 +137,8 @@ class SetupViewModel extends _$SetupViewModel {
       state = const SetupState.failed(SetupFailure.deviceCheck);
       return;
     }
-    await _continue();
+    // Already confirmed by the user: closing the app does not take that back.
+    await _continue(isDownloadConfirmed: isDownloadStarted);
   }
 
   /// Goes as far as it can without the user: only a confirmed download goes past the device check.
@@ -172,7 +182,9 @@ class SetupViewModel extends _$SetupViewModel {
     }
 
     report(0);
+    final prefs = await SharedPreferences.getInstance();
     try {
+      await prefs.setString(startedDownloadKey, Env.modelUrl);
       await _installer.install(url: Env.modelUrl, onProgress: report);
       return true;
     } on Object {
@@ -180,6 +192,7 @@ class SetupViewModel extends _$SetupViewModel {
       return false;
     } finally {
       stallTimer?.cancel();
+      await prefs.remove(startedDownloadKey);
     }
   }
 

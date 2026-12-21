@@ -145,6 +145,7 @@
   "recheck": "Ricontrolla",
   "installTitle": "Golly sta arrivando",
   "installVerifyingTitle": "Controllo che sia tutto a posto",
+  "installErrorTitle": "Golly non è ancora pronto",
   "installDoneTitle": "Golly è pronto",
   "installDownload": "Download del modello",
   "installVerify": "Verifica del file",

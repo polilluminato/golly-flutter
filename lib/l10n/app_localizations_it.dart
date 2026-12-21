@@ -224,4 +224,93 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get close => 'Chiudi';
+
+  @override
+  String get deviceChecking => 'Controllo del dispositivo…';
+
+  @override
+  String get deviceOkTitle => 'Questo dispositivo va bene';
+
+  @override
+  String get deviceBlockedTitle =>
+      'Golly non può funzionare su questo dispositivo';
+
+  @override
+  String get deviceBlockedBody =>
+      'Serve più memoria di quella disponibile. Prova su un dispositivo più potente.';
+
+  @override
+  String get deviceDiskTitle => 'Serve più spazio';
+
+  @override
+  String deviceDiskBody(String missing) {
+    return 'Libera almeno $missing GB, poi ricontrolla.';
+  }
+
+  @override
+  String get deviceRam => 'Memoria';
+
+  @override
+  String get deviceDisk => 'Spazio libero';
+
+  @override
+  String deviceValue(String actual, String required) {
+    return '$actual GB, ne servono $required';
+  }
+
+  @override
+  String deviceDiskUnknown(String required) {
+    return 'Non rilevato, ne servono $required GB';
+  }
+
+  @override
+  String get deviceErrorTitle => 'Controllo non riuscito';
+
+  @override
+  String get deviceErrorBody =>
+      'Non è stato possibile leggere le caratteristiche del dispositivo.';
+
+  @override
+  String get downloadHint =>
+      'Ora serve scaricare il modello. Meglio usare il Wi-Fi.';
+
+  @override
+  String downloadHintSize(String size) {
+    return 'Ora serve scaricare il modello, circa $size GB. Meglio usare il Wi-Fi.';
+  }
+
+  @override
+  String get downloadStart => 'Scarica il modello';
+
+  @override
+  String get recheck => 'Ricontrolla';
+
+  @override
+  String get installTitle => 'Golly sta arrivando';
+
+  @override
+  String get installVerifyingTitle => 'Controllo che sia tutto a posto';
+
+  @override
+  String get installDoneTitle => 'Golly è pronto';
+
+  @override
+  String get installDownload => 'Download del modello';
+
+  @override
+  String get installVerify => 'Verifica del file';
+
+  @override
+  String installPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get installWaiting => 'In attesa';
+
+  @override
+  String get startChatting => 'Inizia a chattare';
+
+  @override
+  String get hasError => '`Controllo non riuscito` | no | no | sì';
 }

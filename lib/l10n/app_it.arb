@@ -136,5 +136,68 @@
   "instructionsBody": "Golly le riceve all'inizio di ogni chat. Sono queste, parola per parola:",
   "consentLabel": "Sono un adulto. So che Golly può sbagliare e resterò vicino a chi lo usa.",
   "next": "Avanti",
-  "close": "Chiudi"
+  "close": "Chiudi",
+  "deviceChecking": "Controllo del dispositivo…",
+  "deviceOkTitle": "Questo dispositivo va bene",
+  "deviceBlockedTitle": "Golly non può funzionare su questo dispositivo",
+  "deviceBlockedBody": "Serve più memoria di quella disponibile. Prova su un dispositivo più potente.",
+  "deviceDiskTitle": "Serve più spazio",
+  "deviceDiskBody": "Libera almeno {missing} GB, poi ricontrolla.",
+  "@deviceDiskBody": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceRam": "Memoria",
+  "deviceDisk": "Spazio libero",
+  "deviceValue": "{actual} GB, ne servono {required}",
+  "@deviceValue": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceDiskUnknown": "Non rilevato, ne servono {required} GB",
+  "@deviceDiskUnknown": {
+    "placeholders": {
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceErrorTitle": "Controllo non riuscito",
+  "deviceErrorBody": "Non è stato possibile leggere le caratteristiche del dispositivo.",
+  "downloadHint": "Ora serve scaricare il modello. Meglio usare il Wi-Fi.",
+  "downloadHintSize": "Ora serve scaricare il modello, circa {size} GB. Meglio usare il Wi-Fi.",
+  "@downloadHintSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadStart": "Scarica il modello",
+  "recheck": "Ricontrolla",
+  "installTitle": "Golly sta arrivando",
+  "installVerifyingTitle": "Controllo che sia tutto a posto",
+  "installDoneTitle": "Golly è pronto",
+  "installDownload": "Download del modello",
+  "installVerify": "Verifica del file",
+  "installPercent": "{percent}%",
+  "@installPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "installWaiting": "In attesa",
+  "startChatting": "Inizia a chattare",
+  "hasError": "`Controllo non riuscito` | no | no | sì"
 }

@@ -459,6 +459,156 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Chiudi'**
   String get close;
+
+  /// No description provided for @deviceChecking.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo del dispositivo…'**
+  String get deviceChecking;
+
+  /// No description provided for @deviceOkTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo dispositivo va bene'**
+  String get deviceOkTitle;
+
+  /// No description provided for @deviceBlockedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly non può funzionare su questo dispositivo'**
+  String get deviceBlockedTitle;
+
+  /// No description provided for @deviceBlockedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve più memoria di quella disponibile. Prova su un dispositivo più potente.'**
+  String get deviceBlockedBody;
+
+  /// No description provided for @deviceDiskTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve più spazio'**
+  String get deviceDiskTitle;
+
+  /// No description provided for @deviceDiskBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Libera almeno {missing} GB, poi ricontrolla.'**
+  String deviceDiskBody(String missing);
+
+  /// No description provided for @deviceRam.
+  ///
+  /// In it, this message translates to:
+  /// **'Memoria'**
+  String get deviceRam;
+
+  /// No description provided for @deviceDisk.
+  ///
+  /// In it, this message translates to:
+  /// **'Spazio libero'**
+  String get deviceDisk;
+
+  /// No description provided for @deviceValue.
+  ///
+  /// In it, this message translates to:
+  /// **'{actual} GB, ne servono {required}'**
+  String deviceValue(String actual, String required);
+
+  /// No description provided for @deviceDiskUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non rilevato, ne servono {required} GB'**
+  String deviceDiskUnknown(String required);
+
+  /// No description provided for @deviceErrorTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo non riuscito'**
+  String get deviceErrorTitle;
+
+  /// No description provided for @deviceErrorBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è stato possibile leggere le caratteristiche del dispositivo.'**
+  String get deviceErrorBody;
+
+  /// No description provided for @downloadHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora serve scaricare il modello. Meglio usare il Wi-Fi.'**
+  String get downloadHint;
+
+  /// No description provided for @downloadHintSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora serve scaricare il modello, circa {size} GB. Meglio usare il Wi-Fi.'**
+  String downloadHintSize(String size);
+
+  /// No description provided for @downloadStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarica il modello'**
+  String get downloadStart;
+
+  /// No description provided for @recheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricontrolla'**
+  String get recheck;
+
+  /// No description provided for @installTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly sta arrivando'**
+  String get installTitle;
+
+  /// No description provided for @installVerifyingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Controllo che sia tutto a posto'**
+  String get installVerifyingTitle;
+
+  /// No description provided for @installDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly è pronto'**
+  String get installDoneTitle;
+
+  /// No description provided for @installDownload.
+  ///
+  /// In it, this message translates to:
+  /// **'Download del modello'**
+  String get installDownload;
+
+  /// No description provided for @installVerify.
+  ///
+  /// In it, this message translates to:
+  /// **'Verifica del file'**
+  String get installVerify;
+
+  /// No description provided for @installPercent.
+  ///
+  /// In it, this message translates to:
+  /// **'{percent}%'**
+  String installPercent(int percent);
+
+  /// No description provided for @installWaiting.
+  ///
+  /// In it, this message translates to:
+  /// **'In attesa'**
+  String get installWaiting;
+
+  /// No description provided for @startChatting.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia a chattare'**
+  String get startChatting;
+
+  /// No description provided for @hasError.
+  ///
+  /// In it, this message translates to:
+  /// **'`Controllo non riuscito` | no | no | sì'**
+  String get hasError;
 }
 
 class _AppLocalizationsDelegate

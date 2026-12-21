@@ -565,7 +565,7 @@ abstract class AppLocalizations {
   /// No description provided for @installStalled.
   ///
   /// In it, this message translates to:
-  /// **'Connessione lenta o assente. Controlla il Wi-Fi: il download continua da solo.'**
+  /// **'Connessione lenta o assente. Controlla il Wi-Fi: di solito il download riprende da solo.'**
   String get installStalled;
 }
 

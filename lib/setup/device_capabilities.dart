@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:ffi/ffi.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:path/path.dart' as p;
 import 'package:win32/win32.dart';
 
 part 'device_capabilities.freezed.dart';
@@ -13,7 +14,9 @@ const int _bytesPerMb = 1024 * 1024;
 @freezed
 abstract class DeviceCapabilities with _$DeviceCapabilities {
   /// [freeDiskMb] is null when the free space cannot be read.
-  const factory DeviceCapabilities({required int totalRamMb, int? freeDiskMb}) = _DeviceCapabilities;
+  /// [downloadedMb] is what an earlier download left on disk and the next one reuses.
+  const factory DeviceCapabilities({required int totalRamMb, int? freeDiskMb, @Default(0) int downloadedMb}) =
+      _DeviceCapabilities;
 }
 
 /// Reads total RAM and the free space of the volume holding [modelDirPath].
@@ -21,6 +24,18 @@ Future<DeviceCapabilities> readDeviceCapabilities(String modelDirPath) async {
   if (Platform.isAndroid) return _readAndroid();
   if (Platform.isWindows) return _readWindows(modelDirPath);
   return _readLinux(modelDirPath);
+}
+
+/// Space taken by a finished but not yet installed model, and by partial downloads in [partialDir].
+Future<int> readDownloadedMb({required String modelPath, required Directory partialDir}) async {
+  final model = File(modelPath);
+  var bytes = await model.exists() ? await model.length() : 0;
+  await for (final entry in partialDir.list()) {
+    // background_downloader's temp files: resumed, or deleted by flutter_edge_ai before a fresh start.
+    final isPartial = p.basename(entry.path).startsWith('com.bbflight.background_downloader');
+    if (entry is File && isPartial) bytes += await entry.length();
+  }
+  return bytes ~/ _bytesPerMb;
 }
 
 Future<DeviceCapabilities> _readAndroid() async {

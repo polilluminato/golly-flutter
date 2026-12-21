@@ -175,6 +175,11 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Controlla il Wi-Fi'), findsNothing);
     expect(find.text('3%'), findsOneWidget);
+    // Desktop copies the finished file without reporting: that wait is not the network's fault.
+    installer.report(100);
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pump();
+    expect(find.textContaining('Controlla il Wi-Fi'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 31));
   });

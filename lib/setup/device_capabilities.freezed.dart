@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DeviceCapabilities {
 
- int get totalRamMb; int? get freeDiskMb;
+ int get totalRamMb; int? get freeDiskMb; int get downloadedMb;
 /// Create a copy of DeviceCapabilities
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $DeviceCapabilitiesCopyWith<DeviceCapabilities> get copyWith => _$DeviceCapabili
 @override
 bool operator ==(Object other) {
   final _this = this as DeviceCapabilities;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceCapabilities&&(identical(other.totalRamMb, _this.totalRamMb) || other.totalRamMb == _this.totalRamMb)&&(identical(other.freeDiskMb, _this.freeDiskMb) || other.freeDiskMb == _this.freeDiskMb));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceCapabilities&&(identical(other.totalRamMb, _this.totalRamMb) || other.totalRamMb == _this.totalRamMb)&&(identical(other.freeDiskMb, _this.freeDiskMb) || other.freeDiskMb == _this.freeDiskMb)&&(identical(other.downloadedMb, _this.downloadedMb) || other.downloadedMb == _this.downloadedMb));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeviceCapabilities;
-  return Object.hash(runtimeType,_this.totalRamMb,_this.freeDiskMb);
+  return Object.hash(runtimeType,_this.totalRamMb,_this.freeDiskMb,_this.downloadedMb);
 }
 
 @override
 String toString() {
   final _this = this as DeviceCapabilities;
-  return 'DeviceCapabilities(totalRamMb: ${_this.totalRamMb}, freeDiskMb: ${_this.freeDiskMb})';
+  return 'DeviceCapabilities(totalRamMb: ${_this.totalRamMb}, freeDiskMb: ${_this.freeDiskMb}, downloadedMb: ${_this.downloadedMb})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $DeviceCapabilitiesCopyWith<$Res>  {
   factory $DeviceCapabilitiesCopyWith(DeviceCapabilities value, $Res Function(DeviceCapabilities) _then) = _$DeviceCapabilitiesCopyWithImpl;
 @useResult
 $Res call({
- int totalRamMb, int? freeDiskMb
+ int totalRamMb, int? freeDiskMb, int downloadedMb
 });
 
 
@@ -68,11 +68,12 @@ class _$DeviceCapabilitiesCopyWithImpl<$Res>
 
 /// Create a copy of DeviceCapabilities
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? totalRamMb = null,Object? freeDiskMb = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? totalRamMb = null,Object? freeDiskMb = freezed,Object? downloadedMb = null,}) {
   return _then(DeviceCapabilities(
 totalRamMb: null == totalRamMb ? _self.totalRamMb : totalRamMb // ignore: cast_nullable_to_non_nullable
 as int,freeDiskMb: freezed == freeDiskMb ? _self.freeDiskMb : freeDiskMb // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,downloadedMb: null == downloadedMb ? _self.downloadedMb : downloadedMb // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalRamMb,  int? freeDiskMb)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalRamMb,  int? freeDiskMb,  int downloadedMb)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeviceCapabilities() when $default != null:
-return $default(_that.totalRamMb,_that.freeDiskMb);case _:
+return $default(_that.totalRamMb,_that.freeDiskMb,_that.downloadedMb);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.totalRamMb,_that.freeDiskMb);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalRamMb,  int? freeDiskMb)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalRamMb,  int? freeDiskMb,  int downloadedMb)  $default,) {final _that = this;
 switch (_that) {
 case _DeviceCapabilities():
-return $default(_that.totalRamMb,_that.freeDiskMb);case _:
+return $default(_that.totalRamMb,_that.freeDiskMb,_that.downloadedMb);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.totalRamMb,_that.freeDiskMb);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalRamMb,  int? freeDiskMb)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalRamMb,  int? freeDiskMb,  int downloadedMb)?  $default,) {final _that = this;
 switch (_that) {
 case _DeviceCapabilities() when $default != null:
-return $default(_that.totalRamMb,_that.freeDiskMb);case _:
+return $default(_that.totalRamMb,_that.freeDiskMb,_that.downloadedMb);case _:
   return null;
 
 }
@@ -213,11 +214,12 @@ return $default(_that.totalRamMb,_that.freeDiskMb);case _:
 
 
 class _DeviceCapabilities implements DeviceCapabilities {
-  const _DeviceCapabilities({required this.totalRamMb, this.freeDiskMb});
+  const _DeviceCapabilities({required this.totalRamMb, this.freeDiskMb, this.downloadedMb = 0});
   
 
 @override final  int totalRamMb;
 @override final  int? freeDiskMb;
+@override@JsonKey() final  int downloadedMb;
 
 /// Create a copy of DeviceCapabilities
 /// with the given fields replaced by the non-null parameter values.
@@ -229,18 +231,18 @@ _$DeviceCapabilitiesCopyWith<_DeviceCapabilities> get copyWith => __$DeviceCapab
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceCapabilities&&(identical(other.totalRamMb, totalRamMb) || other.totalRamMb == totalRamMb)&&(identical(other.freeDiskMb, freeDiskMb) || other.freeDiskMb == freeDiskMb));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceCapabilities&&(identical(other.totalRamMb, totalRamMb) || other.totalRamMb == totalRamMb)&&(identical(other.freeDiskMb, freeDiskMb) || other.freeDiskMb == freeDiskMb)&&(identical(other.downloadedMb, downloadedMb) || other.downloadedMb == downloadedMb));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,totalRamMb,freeDiskMb);
+    return Object.hash(runtimeType,totalRamMb,freeDiskMb,downloadedMb);
 }
 
 @override
 String toString() {
-    return 'DeviceCapabilities(totalRamMb: $totalRamMb, freeDiskMb: $freeDiskMb)';
+    return 'DeviceCapabilities(totalRamMb: $totalRamMb, freeDiskMb: $freeDiskMb, downloadedMb: $downloadedMb)';
 }
 
 
@@ -251,7 +253,7 @@ abstract mixin class _$DeviceCapabilitiesCopyWith<$Res> implements $DeviceCapabi
   factory _$DeviceCapabilitiesCopyWith(_DeviceCapabilities value, $Res Function(_DeviceCapabilities) _then) = __$DeviceCapabilitiesCopyWithImpl;
 @override @useResult
 $Res call({
- int totalRamMb, int? freeDiskMb
+ int totalRamMb, int? freeDiskMb, int downloadedMb
 });
 
 
@@ -268,11 +270,12 @@ class __$DeviceCapabilitiesCopyWithImpl<$Res>
 
 /// Create a copy of DeviceCapabilities
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? totalRamMb = null,Object? freeDiskMb = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? totalRamMb = null,Object? freeDiskMb = freezed,Object? downloadedMb = null,}) {
   return _then(_DeviceCapabilities(
 totalRamMb: null == totalRamMb ? _self.totalRamMb : totalRamMb // ignore: cast_nullable_to_non_nullable
 as int,freeDiskMb: freezed == freeDiskMb ? _self.freeDiskMb : freeDiskMb // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,downloadedMb: null == downloadedMb ? _self.downloadedMb : downloadedMb // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

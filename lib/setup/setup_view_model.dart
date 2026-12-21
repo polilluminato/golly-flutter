@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/env.dart';
+import '../data/providers/database_provider.dart';
 import 'compatibility.dart';
 import 'device_capabilities.dart';
 import 'model_installer.dart';
@@ -20,9 +21,6 @@ const String verifiedShaKey = 'verified_sha256';
 
 /// SharedPreferences key: true once an adult accepted the conditions.
 const String consentKey = 'onboarding_consent';
-
-/// SharedPreferences key: how much of the current model was downloaded, in percent.
-const String downloadedPercentKey = 'downloaded_percent_${Env.modelFileName}';
 
 /// Without progress for this long, the user is told to check the connection.
 const Duration _stallTimeout = Duration(seconds: 30);
@@ -55,14 +53,16 @@ hashing.Sha256OfFile sha256OfFile(Ref ref) => hashing.sha256OfFile;
 @riverpod
 Future<DeviceCapabilities> deviceCapabilities(Ref ref) async {
   final modelPath = await ref.read(modelInstallerProvider).modelPath(Env.modelFileName);
-  return readDeviceCapabilities(p.dirname(modelPath));
+  final caps = await readDeviceCapabilities(p.dirname(modelPath));
+  // Desktop starts every download from zero and needs room to copy it: nothing to count there.
+  if (!Platform.isAndroid) return caps;
+  final partialDir = ref.read(appSupportDirProvider);
+  return caps.copyWith(downloadedMb: await readDownloadedMb(modelPath: modelPath, partialDir: partialDir));
 }
 
 @riverpod
 class SetupViewModel extends _$SetupViewModel {
   ModelInstaller get _installer => ref.read(modelInstallerProvider);
-
-  int get modelSizeBytes => Env.modelSizeBytes;
 
   @override
   SetupState build() {
@@ -138,12 +138,7 @@ class SetupViewModel extends _$SetupViewModel {
     try {
       final isInstalled = await _installer.isInstalled(Env.modelFileName);
       final caps = await ref.refresh(deviceCapabilitiesProvider.future);
-      final report = reportDevice(
-        caps: caps,
-        isAndroid: Platform.isAndroid,
-        isModelInstalled: isInstalled,
-        downloadedMb: await _downloadedMb(),
-      );
+      final report = reportDevice(caps: caps, isAndroid: Platform.isAndroid, isModelInstalled: isInstalled);
       failure = SetupFailure.unexpected;
       if (!report.canRun || (!isInstalled && !isDownloadConfirmed)) {
         state = SetupState.deviceChecked(report);
@@ -157,12 +152,6 @@ class SetupViewModel extends _$SetupViewModel {
     }
   }
 
-  // shortcut: counts only the progress seen while the app was open, upgrade by reading the partial file's size.
-  Future<int> _downloadedMb() async {
-    final percent = (await SharedPreferences.getInstance()).getInt(downloadedPercentKey) ?? 0;
-    return modelSizeBytes * percent ~/ 100 ~/ (1024 * 1024);
-  }
-
   Future<bool> _isVerified() async =>
       (await SharedPreferences.getInstance()).getString(verifiedShaKey) == Env.modelSha256;
 
@@ -172,10 +161,11 @@ class SetupViewModel extends _$SetupViewModel {
   }
 
   Future<bool> _download() async {
-    final prefs = await SharedPreferences.getInstance();
-    late Timer stallTimer;
+    Timer? stallTimer;
     void report(int percent) {
+      stallTimer?.cancel();
       state = SetupState.downloading(percent);
+      if (percent >= 100) return; // desktop still copies the file, without the network
       stallTimer = Timer(_stallTimeout, () {
         if (ref.mounted) state = SetupState.downloading(percent, isStalled: true);
       });
@@ -183,20 +173,13 @@ class SetupViewModel extends _$SetupViewModel {
 
     report(0);
     try {
-      await _installer.install(
-        url: Env.modelUrl,
-        onProgress: (percent) {
-          stallTimer.cancel();
-          report(percent);
-          unawaited(prefs.setInt(downloadedPercentKey, percent));
-        },
-      );
+      await _installer.install(url: Env.modelUrl, onProgress: report);
       return true;
     } on Object {
       state = const SetupState.failed(SetupFailure.download);
       return false;
     } finally {
-      stallTimer.cancel();
+      stallTimer?.cancel();
     }
   }
 
@@ -207,13 +190,11 @@ class SetupViewModel extends _$SetupViewModel {
     final prefs = await SharedPreferences.getInstance();
     if (hash != Env.modelSha256) {
       await prefs.remove(verifiedShaKey);
-      await prefs.remove(downloadedPercentKey);
       await _installer.uninstall(Env.modelFileName);
       state = const SetupState.failed(SetupFailure.hashMismatch);
       return;
     }
     await prefs.setString(verifiedShaKey, hash);
-    await prefs.remove(downloadedPercentKey);
     await _activate(const SetupState.installed());
   }
 }

@@ -283,5 +283,5 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get installStalled =>
-      'Connessione lenta o assente. Controlla il Wi-Fi: il download continua da solo.';
+      'Connessione lenta o assente. Controlla il Wi-Fi: di solito il download riprende da solo.';
 }

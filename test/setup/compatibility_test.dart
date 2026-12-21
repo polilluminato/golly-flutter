@@ -4,10 +4,9 @@ import 'package:golly/setup/device_capabilities.dart';
 
 DeviceReport report({int ram = 16000, int? disk = 50000, bool isInstalled = false, bool isAndroid = false, int downloaded = 0}) =>
     reportDevice(
-      caps: DeviceCapabilities(totalRamMb: ram, freeDiskMb: disk),
+      caps: DeviceCapabilities(totalRamMb: ram, freeDiskMb: disk, downloadedMb: downloaded),
       isAndroid: isAndroid,
       isModelInstalled: isInstalled,
-      downloadedMb: downloaded,
     );
 
 void main() {

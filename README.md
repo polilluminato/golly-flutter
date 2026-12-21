@@ -17,6 +17,7 @@ Ogni file contiene `MODEL_URL` (fissato a un commit di Hugging Face), `MODEL_SHA
 
 | Chiave | Significato |
 |---|---|
+| `MODEL_SIZE_BYTES` (0) | Dimensione del modello mostrata prima del download; se manca non viene mostrata |
 | `MIN_RAM_MB_ANDROID` (11000) | RAM minima su Android; i file in `config/` la portano a 5500 (telefoni da 6 GB) |
 | `MIN_RAM_MB_DESKTOP` (15000) | RAM minima su Windows e Linux |
 | `MIN_FREE_DISK_MB` (8192) | Spazio libero richiesto prima del download (modello + cache create da LiteRT-LM) |
@@ -33,6 +34,7 @@ Esempio: `config/e4b.json` con risposte brevi in italiano.
   "MODEL_URL": "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/b36a48015f01c40eb6f973fc4dd3b7e67d1f734e/gemma-4-E4B-it.litertlm",
   "MODEL_SHA256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
   "MODEL_FILE_NAME": "gemma-4-E4B-it.litertlm",
+  "MODEL_SIZE_BYTES": 3486040064,
   "MIN_RAM_MB_ANDROID": 5500,
   "MAX_TOKENS": 8192,
   "MAX_OUTPUT_TOKENS": 512,
@@ -79,7 +81,13 @@ flutter run -d <id-dispositivo> --dart-define-from-file=config/e4b.json
 flutter run -d <id-dispositivo> --dart-define-from-file=config/e2b.json
 ```
 
-Al primo avvio l'app controlla RAM e spazio libero, scarica il modello e ne verifica lo SHA-256. Il modello resta sul dispositivo: agli avvii successivi parte subito. Cambiando configurazione viene scaricato l'altro modello.
+Al primo avvio un onboarding in tre passi, rivolto a un genitore, prepara l'app:
+
+1. presenta Golly, il modello e il system prompt, e chiede di accettare le condizioni;
+2. controlla RAM e spazio libero;
+3. scarica il modello, solo dopo un tocco su "Scarica il modello", e ne verifica lo SHA-256.
+
+Il modello resta sul dispositivo: agli avvii successivi si apre subito la chat. Cambiando configurazione si riparte dal passo 2 per scaricare l'altro modello.
 
 ## Build di rilascio
 

@@ -159,5 +159,10 @@
   },
   "installWaiting": "In attesa",
   "startChatting": "Inizia a chattare",
-  "installStalled": "Connessione lenta o assente. Controlla il Wi-Fi: di solito il download riprende da solo."
+  "installStalled": "Connessione lenta o assente. Controlla il Wi-Fi: di solito il download riprende da solo.",
+  "thinkingLabel": "Golly sta pensando",
+  "thinkingVerbs": "Rimuginando|Frullando idee|Acchiappando parole|Arzigogolando|Mescolando pensieri|Spremendo le meningi|Scarabocchiando|Almanaccando",
+  "@thinkingVerbs": {
+    "description": "Verbi separati da |"
+  }
 }

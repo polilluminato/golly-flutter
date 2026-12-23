@@ -287,4 +287,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get installStalled =>
       'Connessione lenta o assente. Controlla il Wi-Fi: di solito il download riprende da solo.';
+
+  @override
+  String get thinkingLabel => 'Golly sta pensando';
+
+  @override
+  String get thinkingVerbs =>
+      'Rimuginando|Frullando idee|Acchiappando parole|Arzigogolando|Mescolando pensieri|Spremendo le meningi|Scarabocchiando|Almanaccando';
 }

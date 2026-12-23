@@ -573,6 +573,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Connessione lenta o assente. Controlla il Wi-Fi: di solito il download riprende da solo.'**
   String get installStalled;
+
+  /// No description provided for @thinkingLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Golly sta pensando'**
+  String get thinkingLabel;
+
+  /// Verbi separati da |
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuginando|Frullando idee|Acchiappando parole|Arzigogolando|Mescolando pensieri|Spremendo le meningi|Scarabocchiando|Almanaccando'**
+  String get thinkingVerbs;
 }
 
 class _AppLocalizationsDelegate

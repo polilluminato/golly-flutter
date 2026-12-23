@@ -14,6 +14,7 @@ import 'widgets/cpu_banner.dart';
 import 'widgets/leave_generation_guard.dart';
 import 'widgets/message_bubble.dart';
 import 'widgets/model_wait.dart';
+import 'widgets/thinking_indicator.dart';
 
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key, required this.conversationId, this.isEmbedded = false});
@@ -86,7 +87,11 @@ class _MessageList extends StatelessWidget {
     // Reversed list keeps the newest message (and the streaming text) in view.
     final bubbles = [
       for (final m in state.messages) MessageBubble(text: m.body, isUser: m.role == ChatRole.user, imagePaths: m.imagePaths),
-      if (state.isGenerating) MessageBubble(text: state.streamingText.isEmpty ? '…' : state.streamingText, isUser: false),
+      if (state.isGenerating)
+        // Blank tokens can come first: they must not open an empty bubble.
+        state.streamingText.trim().isEmpty
+            ? const ThinkingIndicator()
+            : MessageBubble(text: state.streamingText, isUser: false),
     ].reversed.toList();
     return ListView(reverse: true, padding: const EdgeInsets.all(12), children: bubbles);
   }

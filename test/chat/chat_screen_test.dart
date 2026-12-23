@@ -1,6 +1,8 @@
 import 'package:golly/chat/chat_screen.dart';
 import 'package:golly/chat/conversation_view_model.dart';
 import 'package:golly/chat/widgets/leave_generation_guard.dart';
+import 'package:golly/chat/widgets/message_bubble.dart';
+import 'package:golly/chat/widgets/thinking_indicator.dart';
 import 'package:golly/llm/llm_service.dart';
 import 'package:golly/llm/llm_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,5 +79,24 @@ void main() {
   testWidgets('embedded chat (wide) still guards leaving while generating', (tester) async {
     await pumpChat(tester, conversation: idle.copyWith(isGenerating: true), llm: ready(isGpu: true), isEmbedded: true);
     expect(tester.widget<LeaveGenerationGuard>(find.byType(LeaveGenerationGuard)).isGenerating, isTrue);
+  });
+
+  for (final text in ['', '\n ']) {
+    testWidgets('before the first word (${text.length} blank chars) the spark replaces the bubble', (tester) async {
+      await pumpChat(tester, conversation: idle.copyWith(isGenerating: true, streamingText: text), llm: ready(isGpu: true));
+      expect(find.byType(ThinkingIndicator), findsOneWidget);
+      expect(find.byType(MessageBubble), findsNothing);
+    });
+  }
+
+  testWidgets('the first word replaces the spark with the bubble', (tester) async {
+    await pumpChat(tester, conversation: idle.copyWith(isGenerating: true, streamingText: 'sto'), llm: ready(isGpu: true));
+    expect(find.byType(ThinkingIndicator), findsNothing);
+    expect(find.byType(MessageBubble), findsOneWidget);
+  });
+
+  testWidgets('a generation that ended without text leaves no spark', (tester) async {
+    await pumpChat(tester, conversation: idle.copyWith(hasGenerationError: true), llm: ready(isGpu: true));
+    expect(find.byType(ThinkingIndicator), findsNothing);
   });
 }

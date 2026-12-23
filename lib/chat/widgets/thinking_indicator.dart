@@ -17,7 +17,7 @@ class _ThinkingIndicatorState extends State<ThinkingIndicator> with SingleTicker
   static const _glyphs = ['·', '✢', '✶', '✻', '✶', '✢'];
   static const _stillGlyph = '✻';
   static const _colors = [Color(0xFF53DBC9), Color(0xFF4CC9F0), Color(0xFFFFD166), Color(0xFFFF8C42)];
-  static const _pulsesPerRound = 3;
+  static const _pulsesPerRound = 2;
 
   final _random = math.Random();
 

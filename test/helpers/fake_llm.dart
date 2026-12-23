@@ -31,6 +31,9 @@ class FakeLlmService implements LlmService {
   FakeLlmService({this.isGpu = true, this.openChatError});
   final bool isGpu;
   Object? openChatError;
+
+  /// When set, openChat waits for it.
+  Completer<void>? openGate;
   final FakeChat chat = FakeChat();
   final List<List<Message>> openedWith = [];
 
@@ -40,6 +43,7 @@ class FakeLlmService implements LlmService {
   @override
   Future<LlmChat> openChat(List<Message> history) async {
     openedWith.add(history);
+    await openGate?.future;
     final error = openChatError;
     if (error != null) throw error;
     return chat;

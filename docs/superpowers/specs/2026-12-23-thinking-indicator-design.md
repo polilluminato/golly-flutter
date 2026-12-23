@@ -21,7 +21,7 @@ Tra l'invio e la prima parola della risposta la chat mostra un "…" fermo. Il b
 
 ## Design (proposte da approvare)
 
-- **Quando:** appare all'invio e lascia il posto alla bolla normale alla prima parola. Sparisce anche con stop o errore. Spazi e a capo iniziali non contano come prima parola, e una risposta di soli spazi non viene salvata.
+- **Quando:** appare all'invio e lascia il posto alla bolla normale alla prima parola. Sparisce anche con stop o errore. Spazi e a capo iniziali non contano come prima parola, e una risposta di soli spazi non viene salvata: se il modello finisce così da solo, la chat mostra l'errore. Lo stop vale anche mentre la chat si sta aprendo.
 - **Scintilla:** `·` `✢` `✶` `✻` `✶` `✢`, circa 430 ms per simbolo (rallentato due volte dopo le prove sul telefono), in uno spazio di larghezza fissa perché il verbo non balli. A ogni pulsazione, insieme al verbo, cambia colore: turchese, azzurro, giallo, arancio, come nella bozza. Il simbolo `✳` di Claude Code è escluso perché su alcuni dispositivi diventa un'emoji.
 - **Verbi:** il primo è casuale, poi ne arriva uno diverso ogni 2,6 secondi. Rimuginando, Frullando idee, Acchiappando parole, Arzigogolando, Mescolando pensieri, Spremendo le meningi, Scarabocchiando, Almanaccando. Stanno nel file ARB.
 - **Animazioni ridotte:** simbolo e verbo restano fermi.

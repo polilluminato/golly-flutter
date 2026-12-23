@@ -51,7 +51,8 @@ void main() {
     await pumpChat(tester, conversation: idle.copyWith(isGenerating: true, streamingText: 'sto'), llm: ready(isGpu: true));
     expect(find.byTooltip('Invia'), findsNothing);
     expect(find.byTooltip('Interrompi'), findsOneWidget);
-    expect(find.text('sto'), findsOneWidget);
+    expect(find.widgetWithText(MessageBubble, 'sto'), findsOneWidget);
+    expect(find.byType(ThinkingIndicator), findsNothing);
   });
 
   testWidgets('cpu backend shows the slow-answers banner', (tester) async {
@@ -89,14 +90,9 @@ void main() {
     });
   }
 
-  testWidgets('the first word replaces the spark with the bubble', (tester) async {
-    await pumpChat(tester, conversation: idle.copyWith(isGenerating: true, streamingText: 'sto'), llm: ready(isGpu: true));
-    expect(find.byType(ThinkingIndicator), findsNothing);
-    expect(find.byType(MessageBubble), findsOneWidget);
-  });
-
-  testWidgets('a generation that ended without text leaves no spark', (tester) async {
+  testWidgets('a failed generation shows the error and no spark', (tester) async {
     await pumpChat(tester, conversation: idle.copyWith(hasGenerationError: true), llm: ready(isGpu: true));
+    expect(find.text('La risposta si è interrotta per un errore.'), findsOneWidget);
     expect(find.byType(ThinkingIndicator), findsNothing);
   });
 }

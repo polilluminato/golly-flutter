@@ -31,6 +31,7 @@ class ConversationViewModel extends _$ConversationViewModel {
   LlmChat? _chat;
   bool _isDeleted = false;
   bool _isStreaming = false;
+  bool _isStopRequested = false;
 
   // Kept in fields: a reply finishing after the screen is gone must still be saved,
   // and ref.read throws once the provider is disposed.
@@ -56,6 +57,7 @@ class ConversationViewModel extends _$ConversationViewModel {
     final current = state.value;
     if (current == null || current.isGenerating) return;
     if (text.trim().isEmpty) return;
+    _isStopRequested = false;
     // Mark generating before any await so a second tap cannot slip through.
     state = AsyncData(current.copyWith(isGenerating: true, streamingText: '', hasGenerationError: false));
     _activeGeneration.start(conversationId);
@@ -73,10 +75,11 @@ class ConversationViewModel extends _$ConversationViewModel {
       await _refreshMessages();
       final chat = await _ensureChat(previous);
       if (chat == null) return;
+      // The engine only stops a reply already running: a stop asked before that is handled here.
+      if (_isStopRequested) return _endGeneration(hasError: false);
       tokens = chat.send(text: text);
     } on Object {
-      _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: true));
-      return;
+      return _endGeneration(hasError: true);
     }
     await _generate(tokens);
   }
@@ -93,7 +96,10 @@ class ConversationViewModel extends _$ConversationViewModel {
     return _chat = chat;
   }
 
-  Future<void> stop() async => _chat?.stop();
+  Future<void> stop() async {
+    _isStopRequested = true;
+    await _chat?.stop();
+  }
 
   Future<void> renameConversation(String title) async {
     await _repo.renameConversation(conversationId, title);
@@ -127,11 +133,15 @@ class ConversationViewModel extends _$ConversationViewModel {
 
   Future<void> _finishReply(String reply, GenerationMetrics metrics, bool hasError) async {
     if (_isDeleted) return;
-    if (reply.trim().isNotEmpty) await _repo.addMessage(conversationId: conversationId, role: ChatRole.model, body: reply);
+    final isBlank = reply.trim().isEmpty;
+    if (!isBlank) await _repo.addMessage(conversationId: conversationId, role: ChatRole.model, body: reply);
     await _refreshMessages();
-    _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: hasError));
+    _endGeneration(hasError: hasError || (isBlank && !_isStopRequested));
     if (metrics.tokenCount > 0 && ref.mounted) ref.read(llmViewModelProvider.notifier).recordMetrics(metrics);
   }
+
+  void _endGeneration({required bool hasError}) =>
+      _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: hasError));
 
   Future<void> _refreshMessages() async {
     final messages = await _repo.loadMessages(conversationId);

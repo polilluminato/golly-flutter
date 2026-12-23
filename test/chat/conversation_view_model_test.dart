@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -79,7 +80,43 @@ void main() {
     await vm().stop();
     await sending;
     expect((await repo.loadMessages(conversationId)).map((m) => m.body), ['ciao']);
-    expect((await current()).isGenerating, isFalse);
+    final state = await current();
+    expect(state.isGenerating, isFalse);
+    expect(state.hasGenerationError, isFalse);
+  });
+
+  test('a reply that ends blank on its own reports the error', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('ciao');
+    await pump();
+    llm.chat.reply.add('\n ');
+    await llm.chat.reply.close();
+    await sending;
+    expect((await current()).hasGenerationError, isTrue);
+  });
+
+  test('stop while the chat is still opening sends nothing, and the next message works', () async {
+    final gate = llm.openGate = Completer<void>();
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final stopped = vm().send('uno');
+    await pump();
+    await vm().stop();
+    gate.complete();
+    await pump();
+    expect(llm.chat.sentTexts, isEmpty);
+    await stopped;
+    final state = await current();
+    expect(state.isGenerating, isFalse);
+    expect(state.hasGenerationError, isFalse);
+
+    final sending = vm().send('due');
+    await pump();
+    llm.chat.reply.add('ok');
+    await llm.chat.reply.close();
+    await sending;
+    expect((await repo.loadMessages(conversationId)).map((m) => m.body), ['uno', 'due', 'ok']);
   });
 
   test('send is ignored while generating', () async {

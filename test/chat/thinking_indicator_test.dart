@@ -32,6 +32,7 @@ void main() {
   testWidgets('turning animations off mid-wait freezes glyph and verb, turning them on resumes', (tester) async {
     await pumpApp(tester, const MediaQuery(data: MediaQueryData(), child: ThinkingIndicator()));
     expect(tester.hasRunningAnimations, isTrue);
+    await tester.pump(const Duration(seconds: 1));
     await pumpApp(
       tester,
       const MediaQuery(data: MediaQueryData(disableAnimations: true), child: ThinkingIndicator()),

@@ -97,6 +97,17 @@ flutter build windows --dart-define-from-file=config/e2b.json
 flutter build apk     --dart-define-from-file=config/e2b.json
 ```
 
+### Aggiornare l'app su un telefono Android
+
+Con il telefono collegato e il debug USB attivo:
+
+```bash
+flutter build apk --release --split-per-abi --target-platform android-arm64 --dart-define-from-file=config/e2b.json
+adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+```
+
+`-r` aggiorna l'app già installata mantenendo chat e modello. Usa la stessa configurazione (`e2b` o `e4b`) già presente sul telefono, altrimenti l'app chiede di scaricare l'altro modello.
+
 ## Test
 
 ```bash

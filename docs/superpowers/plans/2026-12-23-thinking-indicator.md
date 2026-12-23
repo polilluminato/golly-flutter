@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-23-thinking-indicator-design.md`
 
+> **Cambiato dopo il piano:** la scintilla è stata rallentata a una pulsazione da 2,6 s per verbo e colore (6 fotogrammi, non 18), e il view model non salva più le risposte di soli spazi. Per i valori finali vale la spec.
+
 ## Vincoli globali
 
 - Niente immagine di Golly, niente fumetto: la riga sta sullo sfondo della chat.

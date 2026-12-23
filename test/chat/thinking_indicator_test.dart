@@ -29,7 +29,7 @@ void main() {
     }
   });
 
-  testWidgets('turning animations off mid-wait freezes glyph and verb', (tester) async {
+  testWidgets('turning animations off mid-wait freezes glyph and verb, turning them on resumes', (tester) async {
     await pumpApp(tester, const MediaQuery(data: MediaQueryData(), child: ThinkingIndicator()));
     expect(tester.hasRunningAnimations, isTrue);
     await pumpApp(
@@ -42,6 +42,8 @@ void main() {
     expect(frozen.first, '✻');
     await tester.pump(const Duration(seconds: 6));
     expect(texts(tester), frozen);
+    await pumpApp(tester, const MediaQuery(data: MediaQueryData(), child: ThinkingIndicator()));
+    expect(tester.hasRunningAnimations, isTrue);
   });
 
   testWidgets('a screen reader hears one label, not the verbs', (tester) async {

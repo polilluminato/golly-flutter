@@ -17,11 +17,10 @@ class _ThinkingIndicatorState extends State<ThinkingIndicator> with SingleTicker
   static const _glyphs = ['·', '✢', '✶', '✻', '✶', '✢'];
   static const _stillGlyph = '✻';
   static const _colors = [Color(0xFF53DBC9), Color(0xFF4CC9F0), Color(0xFFFFD166), Color(0xFFFF8C42)];
-  static const _pulsesPerRound = 2;
 
   final _random = math.Random();
 
-  /// One round per verb.
+  /// One round is one pulse, one verb and one color.
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2600),
@@ -59,13 +58,11 @@ class _ThinkingIndicatorState extends State<ThinkingIndicator> with SingleTicker
   }
 
   Widget _buildGlyph(BuildContext context, Widget? _) {
-    const framesPerRound = _pulsesPerRound * 6; // 6 glyphs per pulse
-    final frame = math.min((_controller.value * framesPerRound).floor(), framesPerRound - 1);
-    final pulse = _round * _pulsesPerRound + frame ~/ _glyphs.length;
+    final frame = math.min((_controller.value * _glyphs.length).floor(), _glyphs.length - 1);
     final isStill = MediaQuery.disableAnimationsOf(context);
     return Text(
-      isStill ? _stillGlyph : _glyphs[frame % _glyphs.length],
-      style: TextStyle(fontSize: 20, height: 1, color: _colors[pulse % _colors.length]),
+      isStill ? _stillGlyph : _glyphs[frame],
+      style: TextStyle(fontSize: 20, height: 1, color: _colors[_round % _colors.length]),
     );
   }
 

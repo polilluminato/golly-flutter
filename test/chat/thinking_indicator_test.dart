@@ -14,7 +14,7 @@ void main() {
   testWidgets('the glyph pulses', (tester) async {
     await pumpApp(tester, const ThinkingIndicator());
     expect(texts(tester).first, '·');
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 1500));
     expect(texts(tester).first, '✻');
   });
 

@@ -69,6 +69,19 @@ void main() {
     expect((await repo.loadMessages(conversationId)).last.body, 'Parz');
   });
 
+  test('a reply of only blanks is not saved', () async {
+    container.listen(conversationViewModelProvider(conversationId), (_, _) {});
+    await current();
+    final sending = vm().send('ciao');
+    await pump();
+    llm.chat.reply.add('\n ');
+    await pump();
+    await vm().stop();
+    await sending;
+    expect((await repo.loadMessages(conversationId)).map((m) => m.body), ['ciao']);
+    expect((await current()).isGenerating, isFalse);
+  });
+
   test('send is ignored while generating', () async {
     container.listen(conversationViewModelProvider(conversationId), (_, _) {});
     await current();

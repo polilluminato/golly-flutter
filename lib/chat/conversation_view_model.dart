@@ -127,7 +127,7 @@ class ConversationViewModel extends _$ConversationViewModel {
 
   Future<void> _finishReply(String reply, GenerationMetrics metrics, bool hasError) async {
     if (_isDeleted) return;
-    if (reply.isNotEmpty) await _repo.addMessage(conversationId: conversationId, role: ChatRole.model, body: reply);
+    if (reply.trim().isNotEmpty) await _repo.addMessage(conversationId: conversationId, role: ChatRole.model, body: reply);
     await _refreshMessages();
     _update((s) => s.copyWith(isGenerating: false, streamingText: '', hasGenerationError: hasError));
     if (metrics.tokenCount > 0 && ref.mounted) ref.read(llmViewModelProvider.notifier).recordMetrics(metrics);
